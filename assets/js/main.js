@@ -1,0 +1,410 @@
+/* ═══════════════════════════════════════════════════════════
+   Grace Wanjiku Mbugua — Portfolio interactions
+   ═══════════════════════════════════════════════════════════ */
+(function () {
+  'use strict';
+
+  const $  = (sel, ctx) => (ctx || document).querySelector(sel);
+  const $$ = (sel, ctx) => Array.from((ctx || document).querySelectorAll(sel));
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ─────────── Preloader ─────────── */
+  (function preloader() {
+    const el = $('#preloader');
+    if (!el) return;
+    const bar = $('.preloader__bar span', el);
+    let pct = 0;
+
+    const tick = setInterval(() => {
+      pct = Math.min(pct + Math.random() * 18, 100);
+      if (bar) bar.style.width = pct + '%';
+      if (pct === 100) clearInterval(tick);
+    }, 130);
+
+    const finish = () => {
+      if (bar) bar.style.width = '100%';
+      setTimeout(() => {
+        el.classList.add('is-done');
+        document.body.classList.add('is-loaded');
+        startTyping();
+      }, 380);
+    };
+
+    window.addEventListener('load', finish);
+    // Never leave a visitor staring at the loader if an asset stalls.
+    setTimeout(finish, 3500);
+  })();
+
+  /* ─────────── Scroll progress + sticky nav + back-to-top ─────────── */
+  const nav = $('#nav');
+  const bar = $('#scrollBar');
+  const toTop = $('#toTop');
+
+  function onScroll() {
+    const y = window.scrollY;
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    if (bar) bar.style.width = (max > 0 ? (y / max) * 100 : 0) + '%';
+    if (nav) nav.classList.toggle('is-stuck', y > 40);
+    if (toTop) toTop.classList.toggle('is-on', y > 600);
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  if (toTop) {
+    toTop.addEventListener('click', () =>
+      window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' })
+    );
+  }
+
+  /* ─────────── Mobile menu ─────────── */
+  (function menu() {
+    const burger = $('#navBurger');
+    const links = $('#navLinks');
+    if (!burger || !links) return;
+
+    const close = () => {
+      links.classList.remove('is-open');
+      burger.classList.remove('is-open');
+      burger.setAttribute('aria-expanded', 'false');
+    };
+
+    burger.addEventListener('click', () => {
+      const open = links.classList.toggle('is-open');
+      burger.classList.toggle('is-open', open);
+      burger.setAttribute('aria-expanded', String(open));
+    });
+
+    $$('a', links).forEach((a) => a.addEventListener('click', close));
+    document.addEventListener('keydown', (e) => e.key === 'Escape' && close());
+  })();
+
+  /* ─────────── Scroll-spy ─────────── */
+  (function scrollSpy() {
+    const sections = $$('main section[id]');
+    const links = $$('#navLinks a[href^="#"]');
+    if (!sections.length || !links.length) return;
+
+    const spy = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const id = entry.target.id;
+          links.forEach((a) =>
+            a.classList.toggle('is-active', a.getAttribute('href') === '#' + id)
+          );
+        });
+      },
+      { rootMargin: '-45% 0px -50% 0px' }
+    );
+    sections.forEach((s) => spy.observe(s));
+  })();
+
+  /* ─────────── Reveal on scroll ─────────── */
+  (function reveals() {
+    const items = $$('.reveal, .comp');
+    if (!items.length) return;
+
+    if (reduced || !('IntersectionObserver' in window)) {
+      items.forEach((el) => el.classList.add('is-in'));
+      return;
+    }
+
+    const show = (el) => {
+      // Stagger siblings within the same group for a softer cascade.
+      const group = el.parentElement ? Array.from(el.parentElement.children) : [el];
+      const idx = Math.max(0, group.indexOf(el));
+      el.style.transitionDelay = Math.min(idx * 90, 540) + 'ms';
+      el.classList.add('is-in');
+    };
+
+    const io = new IntersectionObserver(
+      (entries, obs) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          show(entry.target);
+          obs.unobserve(entry.target);
+        });
+      },
+      { threshold: 0.12, rootMargin: '0px 0px -8% 0px' }
+    );
+
+    items.forEach((el) => {
+      // Anything already on screen is shown right away rather than waiting
+      // on the first observer callback — the fold must never sit blank.
+      const r = el.getBoundingClientRect();
+      if (r.top < window.innerHeight && r.bottom > 0) show(el);
+      else io.observe(el);
+    });
+  })();
+
+  /* ─────────── Hand-drawn SVG strokes ─────────── */
+  (function strokes() {
+    $$('.draw').forEach((path) => {
+      try {
+        const len = path.getTotalLength();
+        path.style.setProperty('--len', len);
+        path.style.strokeDasharray = len;
+        path.style.strokeDashoffset = reduced ? 0 : len;
+      } catch (e) {
+        /* getTotalLength is unavailable on hidden SVGs in some browsers */
+      }
+    });
+  })();
+
+  /* ─────────── Rotating job-title typewriter ─────────── */
+  let typingStarted = false;
+  function startTyping() {
+    if (typingStarted || reduced) {
+      const t = $('#typeTarget');
+      if (t && !t.textContent) t.textContent = 'Finance Professional.';
+      typingStarted = true;
+      return;
+    }
+    typingStarted = true;
+
+    const target = $('#typeTarget');
+    if (!target) return;
+
+    // Each entry follows "I'm a ", so every one has to read as a singular
+    // noun phrase — "I'm a Banking Operations Support." does not.
+    const words = [
+      'Finance Graduate.',
+      'Financial Analyst.',
+      'Banking Operations Assistant.',
+      'Detail-Oriented Team Player.',
+      'Customer-Focused Professional.'
+    ];
+
+    let w = 0, c = 0, deleting = false;
+
+    (function loop() {
+      const word = words[w];
+      c += deleting ? -1 : 1;
+      target.textContent = word.slice(0, c);
+
+      let wait = deleting ? 45 : 85;
+      if (!deleting && c === word.length) {
+        wait = 1900;
+        deleting = true;
+      } else if (deleting && c === 0) {
+        deleting = false;
+        w = (w + 1) % words.length;
+        wait = 320;
+      }
+      setTimeout(loop, wait);
+    })();
+  }
+  // Fallback in case `load` already fired before this script ran.
+  if (document.readyState === 'complete') startTyping();
+
+  /* ─────────── Counting stats ─────────── */
+  (function counters() {
+    const nums = $$('.stat__num');
+    if (!nums.length) return;
+
+    const run = (el) => {
+      const end = parseFloat(el.dataset.count) || 0;
+      if (reduced) { el.textContent = end; return; }
+      const dur = 1500;
+      const t0 = performance.now();
+      const step = (now) => {
+        const p = Math.min((now - t0) / dur, 1);
+        // ease-out-cubic
+        el.textContent = Math.round(end * (1 - Math.pow(1 - p, 3)));
+        if (p < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    };
+
+    const io = new IntersectionObserver(
+      (entries, obs) => {
+        entries.forEach((e) => {
+          if (!e.isIntersecting) return;
+          run(e.target);
+          obs.unobserve(e.target);
+        });
+      },
+      { threshold: 0.5 }
+    );
+    nums.forEach((n) => io.observe(n));
+  })();
+
+  /* ─────────── Experience cards: expand + pointer glow ─────────── */
+  (function cards() {
+    $$('.card').forEach((card) => {
+      const btn = $('.card__more', card);
+
+      const toggle = () => {
+        const open = card.classList.toggle('is-open');
+        if (btn) {
+          btn.setAttribute('aria-expanded', String(open));
+          btn.textContent = open ? 'Show less' : 'Learn more';
+        }
+      };
+
+      if (btn) {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          toggle();
+        });
+      }
+
+      card.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          toggle();
+        }
+      });
+
+      card.addEventListener('pointermove', (e) => {
+        const r = card.getBoundingClientRect();
+        card.style.setProperty('--mx', ((e.clientX - r.left) / r.width) * 100 + '%');
+        card.style.setProperty('--my', ((e.clientY - r.top) / r.height) * 100 + '%');
+      });
+    });
+  })();
+
+  /* ─────────── Cursor glow + portrait parallax ─────────── */
+  (function pointerFX() {
+    const glow = $('#cursorGlow');
+    const photo = $('#heroPhoto');
+    if (reduced || window.matchMedia('(pointer: coarse)').matches) return;
+
+    let tx = 0, ty = 0, cx = 0, cy = 0, nx = 0, ny = 0;
+
+    window.addEventListener('pointermove', (e) => {
+      tx = e.clientX;
+      ty = e.clientY;
+      nx = (e.clientX / window.innerWidth - 0.5) * 2;
+      ny = (e.clientY / window.innerHeight - 0.5) * 2;
+      if (glow) glow.classList.add('is-on');
+    });
+
+    (function raf() {
+      cx += (tx - cx) * 0.12;
+      cy += (ty - cy) * 0.12;
+      if (glow) glow.style.transform = `translate3d(${cx}px, ${cy}px, 0)`;
+      if (photo) {
+        photo.style.transform =
+          `translate3d(${nx * 12}px, ${ny * 12}px, 0) rotate(${nx * 2}deg)`;
+      }
+      requestAnimationFrame(raf);
+    })();
+  })();
+
+  /* ─────────── Drifting petals ─────────── */
+  (function petals() {
+    const canvas = $('#petals');
+    if (!canvas || reduced) return;
+
+    const ctx = canvas.getContext('2d');
+    const colors = ['rgba(244,114,182,', 'rgba(192,132,252,', 'rgba(255,214,236,'];
+    let w, h, items = [];
+
+    function resize() {
+      w = canvas.width = window.innerWidth;
+      h = canvas.height = window.innerHeight;
+      const count = w < 700 ? 16 : 34;
+      items = Array.from({ length: count }, () => spawn(true));
+    }
+
+    function spawn(anywhere) {
+      return {
+        x: Math.random() * w,
+        y: anywhere ? Math.random() * h : -20,
+        r: 1.2 + Math.random() * 2.8,
+        vy: 0.18 + Math.random() * 0.55,
+        vx: -0.24 + Math.random() * 0.48,
+        a: 0.18 + Math.random() * 0.42,
+        c: colors[(Math.random() * colors.length) | 0],
+        phase: Math.random() * Math.PI * 2
+      };
+    }
+
+    function frame() {
+      ctx.clearRect(0, 0, w, h);
+      items.forEach((p, i) => {
+        p.y += p.vy;
+        p.phase += 0.012;
+        p.x += p.vx + Math.sin(p.phase) * 0.4;
+        if (p.y > h + 20 || p.x < -20 || p.x > w + 20) items[i] = spawn(false);
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = p.c + p.a + ')';
+        ctx.shadowBlur = 10;
+        ctx.shadowColor = p.c + '0.6)';
+        ctx.fill();
+      });
+      ctx.shadowBlur = 0;
+      requestAnimationFrame(frame);
+    }
+
+    window.addEventListener('resize', resize);
+    resize();
+    frame();
+  })();
+
+  /* ─────────── Contact form → opens the visitor's mail client ─────────── */
+  (function form() {
+    const f = $('#contactForm');
+    if (!f) return;
+    const note = $('#formNote');
+
+    f.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = $('#cName').value.trim();
+      const email = $('#cEmail').value.trim();
+      const subject = $('#cSubject').value.trim();
+      const message = $('#cMessage').value.trim();
+
+      let bad = false;
+      [['#cName', name], ['#cEmail', email], ['#cMessage', message]].forEach(([sel, val]) => {
+        const field = $(sel).parentElement;
+        const empty = !val;
+        field.classList.toggle('is-error', empty);
+        if (empty) bad = true;
+      });
+
+      if (!bad && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        $('#cEmail').parentElement.classList.add('is-error');
+        bad = true;
+        if (note) {
+          note.textContent = 'That email address does not look right.';
+          note.className = 'form-note is-bad';
+        }
+        return;
+      }
+
+      if (bad) {
+        if (note) {
+          note.textContent = 'Please fill in your name, email and message.';
+          note.className = 'form-note is-bad';
+        }
+        return;
+      }
+
+      const body = `${message}\n\n—\n${name}\n${email}`;
+      const href =
+        'mailto:mbuguagrace433@gmail.com' +
+        '?subject=' + encodeURIComponent(subject || `Portfolio enquiry from ${name}`) +
+        '&body=' + encodeURIComponent(body);
+
+      window.location.href = href;
+
+      if (note) {
+        note.textContent = 'Opening your email app — thank you for reaching out!';
+        note.className = 'form-note is-ok';
+      }
+      f.reset();
+    });
+
+    $$('input, textarea', f).forEach((el) =>
+      el.addEventListener('input', () => el.parentElement.classList.remove('is-error'))
+    );
+  })();
+
+  /* ─────────── Footer year ─────────── */
+  const year = $('#year');
+  if (year) year.textContent = new Date().getFullYear();
+})();

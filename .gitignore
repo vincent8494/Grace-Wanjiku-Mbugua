@@ -1,0 +1,13 @@
+# Working source files — inputs to the site, not part of the deploy
+*.fig
+2x2.jpg.jpeg
+Grace Mbugua CV.pdf
+
+# Scratch / tooling
+_shot.html
+_probe.html
+_frame.html
+.DS_Store
+Thumbs.db
+node_modules/
+.vercel

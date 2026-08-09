@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Grace Wanjiku Mbugua — Finance &amp; Banking Operations</title>
+<meta name="description" content="Portfolio of Grace Wanjiku Mbugua, a Bachelor of Commerce in Finance graduate specialising in financial analysis, accounting support, banking operations and customer service. Based in Nairobi, Kenya." />
+<meta name="author" content="Grace Wanjiku Mbugua" />
+<meta name="theme-color" content="#0b0511" />
+
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Grace Wanjiku Mbugua — Finance &amp; Banking Operations" />
+<meta property="og:description" content="Financial Analysis · Accounting Support · Banking Operations · Customer Service Support" />
+<meta property="og:image" content="assets/logo.png" />
+
+<link rel="icon" href="assets/favicon.ico" sizes="any" />
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png" />
+<link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png" />
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;1,500;1,600&family=Caveat:wght@500;700&display=swap" rel="stylesheet" />
+
+<link rel="stylesheet" href="assets/css/style.css" />
+<script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+
+<!-- ══════════ Preloader ══════════ -->
+<div class="preloader" id="preloader">
+  <div class="preloader__inner">
+    <div class="preloader__ring"></div>
+    <img src="assets/logo.png" alt="" class="preloader__logo" />
+  </div>
+  <p class="preloader__name">Grace <span>Mbugua</span></p>
+  <div class="preloader__bar"><span></span></div>
+</div>
+
+<!-- ══════════ Ambient layers ══════════ -->
+<div class="cursor-glow" id="cursorGlow" aria-hidden="true"></div>
+<div class="aurora" aria-hidden="true">
+  <span class="aurora__blob aurora__blob--1"></span>
+  <span class="aurora__blob aurora__blob--2"></span>
+  <span class="aurora__blob aurora__blob--3"></span>
+</div>
+<canvas class="petals" id="petals" aria-hidden="true"></canvas>
+<div class="scroll-progress"><span id="scrollBar"></span></div>
+
+<!-- ══════════ Navigation ══════════ -->
+<header class="nav" id="nav">
+  <a href="#home" class="nav__brand" aria-label="Grace Mbugua — home">
+    <span class="nav__logo"><img src="assets/logo.png" alt="Grace Mbugua" /></span>
+    <span class="nav__brandtext">Grace<em>.</em></span>
+  </a>
+
+  <nav class="nav__links" id="navLinks" aria-label="Primary">
+    <a href="#home" class="is-active">Home</a>
+    <a href="#about">About</a>
+    <a href="#experience">Experience</a>
+    <a href="#skills">Skills</a>
+    <a href="#education">Education</a>
+    <a href="#contact">Contact</a>
+    <a href="assets/docs/Grace-Mbugua-CV.pdf" class="nav__cv" download>Download CV</a>
+  </nav>
+
+  <button class="nav__burger" id="navBurger" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks">
+    <span></span><span></span><span></span>
+  </button>
+</header>
+
+<main>
+
+<!-- ══════════ Hero ══════════ -->
+<section class="hero" id="home">
+  <div class="wrap hero__grid">
+
+    <div class="hero__portrait reveal" data-reveal="left">
+      <div class="orb"></div>
+      <div class="orb-ring"></div>
+      <img src="assets/grace.png" alt="Portrait of Grace Wanjiku Mbugua" class="hero__photo" id="heroPhoto" />
+      <div class="hero__sparkle hero__sparkle--a">✦</div>
+      <div class="hero__sparkle hero__sparkle--b">✧</div>
+    </div>
+
+    <div class="hero__copy">
+      <div class="hero__hello reveal" data-reveal="up">
+        <span class="scribble">Hello! I am</span>
+        <span class="hero__hellename">Grace Mbugua</span>
+        <svg class="hero__arrow" viewBox="0 0 120 70" fill="none" aria-hidden="true">
+          <path class="draw" d="M114 10C92 4 52 10 30 32 22 40 16 50 12 62" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <path class="draw draw--late" d="M12 62l16-8M12 62l3-17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </div>
+
+      <p class="hero__eyebrow reveal" data-reveal="up">A finance professional who</p>
+
+      <h1 class="hero__title reveal" data-reveal="up">
+        Reads between<br />
+        the <span class="circled">numbers<svg class="circled__ring" viewBox="0 0 260 90" fill="none" aria-hidden="true"><path class="draw draw--slow" d="M198 20C168 6 92 4 46 18 6 30 6 62 42 74c40 13 132 12 178-4 26-9 30-30 2-42" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></span>
+      </h1>
+
+      <p class="hero__sub reveal" data-reveal="up">Because behind every balance sheet there is a decision waiting to be made.</p>
+
+      <div class="hero__cta reveal" data-reveal="up">
+        <a href="#experience" class="btn btn--primary">View my experience</a>
+        <a href="#contact" class="btn btn--ghost">Get in touch</a>
+      </div>
+
+      <ul class="hero__meta reveal" data-reveal="up">
+        <li><svg viewBox="0 0 24 24" class="ico"><path d="M12 21s7-6.2 7-11a7 7 0 10-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>Nairobi, Kenya</li>
+        <li><svg viewBox="0 0 24 24" class="ico"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7.5l8.5 6 8.5-6"/></svg><a href="mailto:mbuguagrace433@gmail.com">mbuguagrace433@gmail.com</a></li>
+        <li><svg viewBox="0 0 24 24" class="ico"><path d="M6.5 3.5l3 .8 1.2 4-2 1.6a12.5 12.5 0 005.4 5.4l1.6-2 4 1.2.8 3a2 2 0 01-2 2.4A16.5 16.5 0 014 5.5a2 2 0 012.5-2z"/></svg><a href="tel:+254708733961">+254 708 733 961</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <a href="#about" class="hero__scroll" aria-label="Scroll to about">
+    <span class="hero__mouse"><i></i></span>
+    <span class="hero__scrolltext">scroll</span>
+  </a>
+</section>
+
+<!-- ══════════ About ══════════ -->
+<section class="section about" id="about">
+  <div class="wrap">
+    <div class="about__lead reveal" data-reveal="up">
+      <h2 class="typeline">I'm a <span class="type" id="typeTarget"></span><span class="caret">|</span></h2>
+      <p class="about__now">I hold a <strong>Bachelor of Commerce in Finance</strong> from <a href="#education" class="link-glow">CUEA</a>, and I recently completed a finance internship at <a href="#experience" class="link-glow">KCB Bank</a>.</p>
+    </div>
+
+    <p class="about__body reveal" data-reveal="up">
+      I'm a detail-oriented finance professional and a Bachelor of Commerce in Finance graduate of the
+      Catholic University of Eastern Africa, with a strong academic foundation in financial management,
+      accounting principles, banking operations and financial reporting. My interest sits in the careful
+      work that keeps a bank's numbers trustworthy — analysis, reconciliation, documentation and
+      accurate reporting.
+    </p>
+    <p class="about__body reveal" data-reveal="up">
+      I have completed two banking placements: a finance internship at KCB Bank and a finance attachment
+      at Eco Bank. Across both I supported daily branch operations, cash reconciliation and transaction
+      verification, maintained customer records and helped prepare financial and operational
+      documentation — always within each bank's compliance and confidentiality standards. Working
+      directly with customers also taught me that accuracy and good service are the same job.
+    </p>
+    <p class="about__body reveal" data-reveal="up">
+      I work confidently in Excel and the wider Microsoft Office suite for analysis and reporting, and I
+      hold certification in Computing Skills for Business. I'm now seeking a graduate or entry-level role
+      in financial analysis, accounting support or banking operations, where attention to detail and
+      strong client relationships genuinely matter.
+    </p>
+
+    <ul class="stats">
+      <li class="stat reveal" data-reveal="up"><span class="stat__num" data-count="2">0</span><span class="stat__label">Banking institutions</span></li>
+      <li class="stat reveal" data-reveal="up"><span class="stat__num" data-count="13">0</span><span class="stat__label">Core competencies</span></li>
+      <li class="stat reveal" data-reveal="up"><span class="stat__num" data-count="4">0</span><span class="stat__label">Years of finance study</span></li>
+      <li class="stat reveal" data-reveal="up"><span class="stat__num" data-count="2">0</span><span class="stat__label">Languages spoken</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ══════════ Experience ══════════ -->
+<section class="section experience" id="experience">
+  <div class="wrap">
+    <header class="sec-head reveal" data-reveal="up">
+      <p class="sec-eyebrow">Where I've worked</p>
+      <h2 class="sec-title">Work <em>Experience</em></h2>
+    </header>
+
+    <div class="cards">
+
+      <article class="card reveal" data-reveal="up" tabindex="0">
+        <div class="card__icon card__icon--a">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 40V16l16-8 16 8v24z"/><path d="M16 40V26h16v14"/><path d="M4 40h40"/></svg>
+        </div>
+        <div class="card__body">
+          <h3>Finance Intern</h3>
+          <p class="card__org">KCB Bank</p>
+          <p class="card__desc">Supported daily banking and financial operations within the branch, from reconciliation to customer documentation.</p>
+          <button class="card__more" aria-expanded="false">Learn more</button>
+          <div class="card__detail">
+            <ul>
+              <li>Assisted in daily banking and financial operations within the branch environment.</li>
+              <li>Supported customer account services and financial documentation processes.</li>
+              <li>Assisted in cash reconciliation and transaction verification procedures.</li>
+              <li>Maintained accurate financial records and updated customer information systems.</li>
+              <li>Supported preparation of financial reports and operational documentation.</li>
+              <li>Assisted clients with inquiries while ensuring excellent customer service standards.</li>
+              <li>Collaborated with finance and operations teams to improve workflow efficiency.</li>
+              <li>Ensured compliance with banking procedures, confidentiality and financial regulations.</li>
+            </ul>
+          </div>
+        </div>
+        <p class="card__period">11 May 2026 — 10 August 2026</p>
+      </article>
+
+      <article class="card reveal" data-reveal="up" tabindex="0">
+        <div class="card__icon card__icon--b">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="7" y="14" width="34" height="22" rx="4"/><path d="M7 22h34"/><circle cx="15" cy="29" r="2.4"/></svg>
+        </div>
+        <div class="card__body">
+          <h3>Finance Attachment</h3>
+          <p class="card__org">Eco Bank</p>
+          <p class="card__desc">Hands-on exposure to banking systems, account opening, cash handling and compliance standards.</p>
+          <button class="card__more" aria-expanded="false">Learn more</button>
+          <div class="card__detail">
+            <ul>
+              <li>Assisted in day-to-day banking operations and customer service support.</li>
+              <li>Supported account opening procedures and verification of customer documentation.</li>
+              <li>Assisted in processing financial transactions and maintaining accurate banking records.</li>
+              <li>Participated in cash handling and reconciliation activities under supervision.</li>
+              <li>Supported preparation and filing of financial and operational documents.</li>
+              <li>Assisted customers with inquiries while maintaining professionalism and confidentiality.</li>
+              <li>Gained practical exposure to banking systems, financial procedures and compliance standards.</li>
+            </ul>
+          </div>
+        </div>
+        <p class="card__period">May 2025 — July 2025</p>
+      </article>
+
+      <article class="card reveal" data-reveal="up" tabindex="0">
+        <div class="card__icon card__icon--c">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="19" cy="18" r="6"/><path d="M8 38c0-6 5-10 11-10s11 4 11 10"/><circle cx="33" cy="17" r="4.5"/><path d="M31 28c5 0 9 4 9 10"/></svg>
+        </div>
+        <div class="card__body">
+          <h3>Volunteer</h3>
+          <p class="card__org">CUEA Innovative Professional</p>
+          <p class="card__desc">Community engagement and student professional development initiatives.</p>
+          <button class="card__more" aria-expanded="false">Learn more</button>
+          <div class="card__detail">
+            <ul>
+              <li>Participated in community engagement activities and collaborative student initiatives.</li>
+              <li>Assisted in organising student professional development events and activities.</li>
+            </ul>
+          </div>
+        </div>
+        <p class="card__period">2024</p>
+      </article>
+
+      <article class="card reveal" data-reveal="up" tabindex="0">
+        <div class="card__icon card__icon--d">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 40s-13-7.5-13-16a7.5 7.5 0 0113-5 7.5 7.5 0 0113 5c0 8.5-13 16-13 16z"/><path d="M24 19v21"/></svg>
+        </div>
+        <div class="card__body">
+          <h3>Secretary</h3>
+          <p class="card__org">Environment Club</p>
+          <p class="card__desc">Coordinated club activities, records and environmental awareness programmes.</p>
+          <button class="card__more" aria-expanded="false">Learn more</button>
+          <div class="card__detail">
+            <ul>
+              <li>Coordinated club activities and maintained meeting records and communication.</li>
+              <li>Assisted in planning environmental awareness initiatives and student participation programmes.</li>
+            </ul>
+          </div>
+        </div>
+        <p class="card__period">2019</p>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ Skills / orbit ══════════ -->
+<section class="section skills" id="skills">
+  <div class="wrap">
+    <header class="sec-head sec-head--center reveal" data-reveal="up">
+      <h2 class="skills__statement">I'm currently looking to join a team that values <span class="grad">precision, integrity</span> and people.</h2>
+      <p class="skills__sub">These are the tools and strengths I bring to the desk every morning.</p>
+    </header>
+
+    <div class="constellation">
+      <div class="chips">
+        <span class="chip reveal" data-reveal="up">Microsoft Excel</span>
+        <span class="chip reveal" data-reveal="up">Microsoft Word</span>
+        <span class="chip reveal" data-reveal="up">PowerPoint</span>
+        <span class="chip reveal" data-reveal="up">Financial Reporting Tools</span>
+        <span class="chip reveal" data-reveal="up">Data Analysis</span>
+        <span class="chip reveal" data-reveal="up">Digital Record Management</span>
+        <span class="chip reveal" data-reveal="up">Internet &amp; Email Communication</span>
+      </div>
+
+      <svg class="strands" viewBox="0 0 900 260" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M60 0C60 120 400 110 450 250" />
+        <path d="M190 0C190 120 415 110 450 250" />
+        <path d="M320 0C320 120 435 110 450 250" />
+        <path d="M450 0C450 120 450 110 450 250" />
+        <path d="M580 0C580 120 465 110 450 250" />
+        <path d="M710 0C710 120 485 110 450 250" />
+        <path d="M840 0C840 120 500 110 450 250" />
+      </svg>
+
+      <div class="planet reveal" data-reveal="up">
+        <div class="planet__glow"></div>
+        <div class="planet__core"><img src="assets/logo.png" alt="" /></div>
+        <div class="planet__orbit planet__orbit--1"><span class="sat">₵</span></div>
+        <div class="planet__orbit planet__orbit--2"><span class="sat">%</span></div>
+        <div class="planet__orbit planet__orbit--3"><span class="sat">∑</span></div>
+      </div>
+    </div>
+
+    <h3 class="sub-title reveal" data-reveal="up">Core competencies</h3>
+    <div class="comps">
+      <div class="comp reveal" data-reveal="up"><span>Financial Analysis &amp; Reporting</span><i class="comp__bar" style="--w:92%"></i></div>
+      <div class="comp reveal" data-reveal="up"><span>Banking Operations Support</span><i class="comp__bar" style="--w:88%"></i></div>
+      <div class="comp reveal" data-reveal="up"><span>Cash Handling &amp; Reconciliation</span><i class="comp__bar" style="--w:86%"></i></div>
+      <div class="comp reveal" data-reveal="up"><span>Data Entry &amp; Record Management</span><i class="comp__bar" style="--w:90%"></i></div>
+      <div class="comp reveal" data-reveal="up"><span>Customer Service &amp; Relationships</span><i class="comp__bar" style="--w:93%"></i></div>
+      <div class="comp reveal" data-reveal="up"><span>Budgeting &amp; Financial Planning</span><i class="comp__bar" style="--w:82%"></i></div>
+      <div class="comp reveal" data-reveal="up"><span>Excel &amp; Financial Spreadsheets</span><i class="comp__bar" style="--w:94%"></i></div>
+      <div class="comp reveal" data-reveal="up"><span>Financial Documentation</span><i class="comp__bar" style="--w:89%"></i></div>
+    </div>
+
+    <div class="pill-row reveal" data-reveal="up">
+      <span class="pill">Communication &amp; Interpersonal Skills</span>
+      <span class="pill">Team Collaboration</span>
+      <span class="pill">Problem Solving &amp; Analytical Thinking</span>
+      <span class="pill">Attention to Detail</span>
+      <span class="pill">Time Management &amp; Organisation</span>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ Education ══════════ -->
+<section class="section education" id="education">
+  <div class="wrap">
+    <header class="sec-head reveal" data-reveal="up">
+      <p class="sec-eyebrow">Foundations</p>
+      <h2 class="sec-title">Education &amp; <em>Credentials</em></h2>
+    </header>
+
+    <div class="feature">
+      <div class="feature__visual reveal" data-reveal="left">
+        <div class="diploma">
+          <div class="diploma__seal">BCom</div>
+          <p class="diploma__year">2022 — 2026</p>
+          <h3 class="diploma__title">Bachelor of Commerce<br /><span>in Finance</span></h3>
+          <p class="diploma__school">Catholic University of Eastern Africa</p>
+          <p class="diploma__note">Graduating · 25 October 2026</p>
+        </div>
+      </div>
+
+      <div class="feature__copy reveal" data-reveal="right">
+        <ol class="timeline">
+          <li>
+            <h4>Bachelor of Commerce in Finance</h4>
+            <p class="timeline__org">Catholic University of Eastern Africa</p>
+            <p class="timeline__when">2022 — 2026 · Graduation ceremony 25 October 2026</p>
+          </li>
+          <li>
+            <h4>Kenya Certificate of Secondary Education</h4>
+            <p class="timeline__org">Kahuho Secondary School</p>
+            <p class="timeline__when">2017 — 2021</p>
+          </li>
+          <li>
+            <h4>Computing Skills for Business</h4>
+            <p class="timeline__org">Certification</p>
+            <p class="timeline__when">4 June 2024</p>
+          </li>
+          <li>
+            <h4>Learn or Leave the Market</h4>
+            <p class="timeline__org">Career &amp; Business Development Manual</p>
+            <p class="timeline__when">4 June 2024</p>
+          </li>
+        </ol>
+
+        <div class="langs">
+          <h4>Languages</h4>
+          <div class="lang"><span>English</span><i>Proficient</i></div>
+          <div class="lang"><span>Swahili</span><i>Proficient</i></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ Contact ══════════ -->
+<section class="section contact" id="contact">
+  <div class="wrap">
+    <header class="sec-head reveal" data-reveal="up">
+      <p class="sec-eyebrow">Say hello</p>
+      <h2 class="sec-title">Let's <em>connect</em></h2>
+    </header>
+
+    <div class="contact__grid">
+      <div class="contact__intro reveal" data-reveal="left">
+        <p>
+          I'm currently looking to join a team where careful work with numbers genuinely improves people's
+          financial lives. Whether you're hiring or simply have a question about finance and banking
+          operations, my inbox is open.
+        </p>
+
+        <ul class="contact__list">
+          <li>
+            <span class="contact__ico"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7.5l8.5 6 8.5-6"/></svg></span>
+            <span><em>Email</em><a href="mailto:mbuguagrace433@gmail.com">mbuguagrace433@gmail.com</a></span>
+          </li>
+          <li>
+            <span class="contact__ico"><svg viewBox="0 0 24 24"><path d="M6.5 3.5l3 .8 1.2 4-2 1.6a12.5 12.5 0 005.4 5.4l1.6-2 4 1.2.8 3a2 2 0 01-2 2.4A16.5 16.5 0 014 5.5a2 2 0 012.5-2z"/></svg></span>
+            <span><em>Phone</em><a href="tel:+254708733961">+254 708 733 961</a></span>
+          </li>
+          <li>
+            <span class="contact__ico"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M8 10.5V17M8 7.4v.1M12 17v-3.6c0-1.6 2.4-1.8 2.4 0V17"/></svg></span>
+            <span><em>LinkedIn</em><a href="https://www.linkedin.com/in/grace-mbugua-3041382aa" target="_blank" rel="noopener">View my profile &rarr;</a></span>
+          </li>
+          <li>
+            <span class="contact__ico"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11a7 7 0 10-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg></span>
+            <span><em>Location</em><a href="#contact">Nairobi, Kenya</a></span>
+          </li>
+        </ul>
+      </div>
+
+      <form class="contact__form reveal" data-reveal="right" id="contactForm" novalidate>
+        <div class="field">
+          <input type="text" id="cName" name="name" required placeholder=" " autocomplete="name" />
+          <label for="cName">Your name</label>
+        </div>
+        <div class="field">
+          <input type="email" id="cEmail" name="email" required placeholder=" " autocomplete="email" />
+          <label for="cEmail">Your email</label>
+        </div>
+        <div class="field">
+          <input type="text" id="cSubject" name="subject" placeholder=" " />
+          <label for="cSubject">Subject</label>
+        </div>
+        <div class="field">
+          <textarea id="cMessage" name="message" rows="5" required placeholder=" "></textarea>
+          <label for="cMessage">Your message</label>
+        </div>
+        <button type="submit" class="btn btn--primary btn--full">Send message</button>
+        <p class="form-note" id="formNote" role="status"></p>
+      </form>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ══════════ Footer ══════════ -->
+<footer class="footer">
+  <div class="wrap footer__inner">
+    <a href="#home" class="footer__brand">
+      <img src="assets/logo.png" alt="" />
+      <span>Grace Wanjiku Mbugua</span>
+    </a>
+    <p class="footer__tag">Financial Analysis · Accounting Support · Banking Operations · Customer Service</p>
+    <p class="footer__copy">© <span id="year"></span> Grace Wanjiku Mbugua. Made with <span class="heart">♥</span> in Nairobi.</p>
+  </div>
+</footer>
+
+<button class="to-top" id="toTop" aria-label="Back to top">
+  <svg viewBox="0 0 24 24"><path d="M12 19V6M6 12l6-6 6 6"/></svg>
+</button>
+
+<script src="assets/js/main.js"></script>
+</body>
+</html>
