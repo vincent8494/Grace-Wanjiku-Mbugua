@@ -662,6 +662,14 @@ button{ font:inherit; color:inherit; }
 }
 .field.is-error input, .field.is-error textarea{ border-color:#f87171; }
 
+/* Honeypot — off-screen rather than display:none, which some bots detect. */
+.field--trap{
+  position:absolute; left:-9999px; width:1px; height:1px;
+  overflow:hidden; opacity:0; pointer-events:none;
+}
+
+.btn[disabled]{ opacity:.6; cursor:progress; transform:none; }
+
 .form-note{ margin:1rem 0 0; min-height:1.3rem; font-size:.92rem; color:var(--muted); text-align:center; }
 .form-note.is-ok{ color:#86efac; }
 .form-note.is-bad{ color:#fca5a5; }

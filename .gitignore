@@ -1,3 +1,9 @@
+# Secrets — never commit these
+.env
+.env.*
+!.env.example
+.vercel
+
 # Working source files — inputs to the site, not part of the deploy
 *.fig
 2x2.jpg.jpeg
@@ -10,4 +16,3 @@ _frame.html
 .DS_Store
 Thumbs.db
 node_modules/
-.vercel

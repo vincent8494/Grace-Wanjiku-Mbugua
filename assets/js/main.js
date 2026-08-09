@@ -345,11 +345,18 @@
     frame();
   })();
 
-  /* ─────────── Contact form → opens the visitor's mail client ─────────── */
+  /* ─────────── Contact form → POSTs to /api/contact (Resend) ─────────── */
   (function form() {
     const f = $('#contactForm');
     if (!f) return;
     const note = $('#formNote');
+    const submit = $('#formSubmit');
+
+    const say = (msg, kind) => {
+      if (!note) return;
+      note.textContent = msg;
+      note.className = 'form-note' + (kind ? ' is-' + kind : '');
+    };
 
     f.addEventListener('submit', (e) => {
       e.preventDefault();
@@ -368,35 +375,65 @@
 
       if (!bad && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
         $('#cEmail').parentElement.classList.add('is-error');
-        bad = true;
-        if (note) {
-          note.textContent = 'That email address does not look right.';
-          note.className = 'form-note is-bad';
-        }
+        say('That email address does not look right.', 'bad');
         return;
       }
 
       if (bad) {
-        if (note) {
-          note.textContent = 'Please fill in your name, email and message.';
-          note.className = 'form-note is-bad';
-        }
+        say('Please fill in your name, email and message.', 'bad');
         return;
       }
 
-      const body = `${message}\n\n—\n${name}\n${email}`;
-      const href =
-        'mailto:mbuguagrace433@gmail.com' +
-        '?subject=' + encodeURIComponent(subject || `Portfolio enquiry from ${name}`) +
-        '&body=' + encodeURIComponent(body);
-
-      window.location.href = href;
-
-      if (note) {
-        note.textContent = 'Opening your email app — thank you for reaching out!';
-        note.className = 'form-note is-ok';
+      if (submit) {
+        submit.disabled = true;
+        submit.textContent = 'Sending…';
       }
-      f.reset();
+      say('Sending your message…');
+
+      const done = (msg, kind) => {
+        say(msg, kind);
+        if (submit) {
+          submit.disabled = false;
+          submit.textContent = 'Send message';
+        }
+      };
+
+      fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: name,
+          email: email,
+          subject: subject,
+          message: message,
+          company: $('#cCompany') ? $('#cCompany').value : ''
+        })
+      })
+        .then((res) =>
+          res.json().catch(() => ({})).then((data) => ({ ok: res.ok, status: res.status, data }))
+        )
+        .then(({ ok, status, data }) => {
+          if (ok) {
+            done("Thank you — your message is on its way. I'll reply soon.", 'ok');
+            f.reset();
+            return;
+          }
+          // A static preview (no serverless runtime) has no /api route.
+          if (status === 404 || status === 405) {
+            done(
+              'The form only sends on the live site. Meanwhile, email mbuguagrace433@gmail.com directly.',
+              'bad'
+            );
+            return;
+          }
+          done(data.error || 'Something went wrong. Please try again in a moment.', 'bad');
+        })
+        .catch(() =>
+          done(
+            'Could not reach the server. Please check your connection, or email mbuguagrace433@gmail.com.',
+            'bad'
+          )
+        );
     });
 
     $$('input, textarea', f).forEach((el) =>

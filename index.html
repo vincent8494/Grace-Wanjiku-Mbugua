@@ -426,7 +426,11 @@
           <textarea id="cMessage" name="message" rows="5" required placeholder=" "></textarea>
           <label for="cMessage">Your message</label>
         </div>
-        <button type="submit" class="btn btn--primary btn--full">Send message</button>
+        <div class="field field--trap" aria-hidden="true">
+          <label for="cCompany">Company</label>
+          <input type="text" id="cCompany" name="company" tabindex="-1" autocomplete="off" />
+        </div>
+        <button type="submit" class="btn btn--primary btn--full" id="formSubmit">Send message</button>
         <p class="form-note" id="formNote" role="status"></p>
       </form>
     </div>
