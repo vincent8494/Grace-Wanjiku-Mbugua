@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://grace-wanjiku-mbugua.vercel.app/sitemap.xml
