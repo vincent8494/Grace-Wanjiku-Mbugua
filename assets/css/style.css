@@ -736,10 +736,19 @@ button{ font:inherit; color:inherit; }
   .planet__orbit--3{ width:340px; height:340px; }
 }
 
+/* Page is pinned while the drawer is open so it cannot scroll underneath. */
+body.nav-open{ position:fixed; left:0; right:0; width:100%; overflow:hidden; }
+
 /* Drawer breakpoint is 980px, not 860px: the full name plus six links and the
    CV button genuinely do not fit inline below ~980px, and the inline nav
    overlapped the brand. Card/hero tweaks keep their own 860px breakpoint. */
 @media (max-width:980px){
+  /* Constant header height on small screens. Animating the padding made the
+     bar grow and shrink as the mobile URL bar appeared and disappeared, which
+     reads as the whole menu jittering. Only the backdrop changes now. */
+  .nav{ transition:background .3s var(--ease), box-shadow .3s var(--ease), border-color .3s; }
+  .nav.is-stuck{ padding-block:1.15rem; }
+
   .nav__burger{ display:flex; }
   .nav__links{
     position:fixed; inset:0 0 0 auto; width:min(78vw,320px);

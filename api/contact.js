@@ -67,25 +67,34 @@ module.exports = async function handler(req, res) {
     return res.status(400).json({ error: 'That email address does not look right.' });
   }
 
-  const heading = subject
-    ? 'Portfolio enquiry: ' + subject
-    : 'Portfolio enquiry from ' + name;
+  // The visitor's own subject becomes the email subject, so the inbox list
+  // reads the way they wrote it.
+  const heading = subject || 'Portfolio enquiry from ' + name;
 
-  const text =
-    message +
-    '\n\n—\nFrom: ' + name +
-    '\nEmail: ' + email +
-    (subject ? '\nSubject: ' + subject : '') +
-    '\nSent from your portfolio contact form.';
+  // Label above value, blank line between blocks.
+  const fields = [['Name', name], ['Email', email]];
+  if (subject) fields.push(['Subject', subject]);
+  fields.push(['Message', message]);
+
+  const text = fields
+    .map(function (f) { return f[0] + ':\n' + f[1]; })
+    .join('\n\n');
 
   const html =
-    '<div style="font-family:system-ui,-apple-system,Segoe UI,sans-serif;line-height:1.6;color:#1a1a1a">' +
-    '<h2 style="margin:0 0 4px;font-size:18px">' + escapeHtml(heading) + '</h2>' +
-    '<p style="margin:0 0 16px;color:#666;font-size:13px">Sent from your portfolio contact form</p>' +
-    '<p style="white-space:pre-wrap;margin:0 0 20px">' + escapeHtml(message) + '</p>' +
-    '<hr style="border:0;border-top:1px solid #e5e5e5;margin:20px 0">' +
-    '<p style="margin:0;font-size:14px"><strong>' + escapeHtml(name) + '</strong><br>' +
-    '<a href="mailto:' + escapeHtml(email) + '">' + escapeHtml(email) + '</a></p>' +
+    '<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.55;color:#202124">' +
+    fields
+      .map(function (f) {
+        const label = f[0];
+        const value =
+          label === 'Email'
+            ? '<a href="mailto:' + escapeHtml(f[1]) + '" style="color:#1a73e8">' + escapeHtml(f[1]) + '</a>'
+            : escapeHtml(f[1]);
+        return (
+          '<p style="margin:0 0 4px">' + label + ':</p>' +
+          '<p style="margin:0 0 22px;white-space:pre-wrap">' + value + '</p>'
+        );
+      })
+      .join('') +
     '</div>';
 
   try {

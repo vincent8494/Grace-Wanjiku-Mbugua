@@ -40,12 +40,28 @@
   const bar = $('#scrollBar');
   const toTop = $('#toTop');
 
+  // Separate on/off thresholds. With a single threshold the header flipped
+  // state every time a mobile browser's URL bar nudged the scroll position
+  // across it, so the bar visibly grew and shrank on every small scroll.
+  const STUCK_ON = 72;
+  const STUCK_OFF = 24;
+  let stuck = false;
+  let topShown = false;
+
   function onScroll() {
     const y = window.scrollY;
     const max = document.documentElement.scrollHeight - window.innerHeight;
     if (bar) bar.style.width = (max > 0 ? (y / max) * 100 : 0) + '%';
-    if (nav) nav.classList.toggle('is-stuck', y > 40);
-    if (toTop) toTop.classList.toggle('is-on', y > 600);
+
+    if (nav) {
+      if (!stuck && y > STUCK_ON) { stuck = true; nav.classList.add('is-stuck'); }
+      else if (stuck && y < STUCK_OFF) { stuck = false; nav.classList.remove('is-stuck'); }
+    }
+
+    if (toTop) {
+      if (!topShown && y > 640) { topShown = true; toTop.classList.add('is-on'); }
+      else if (topShown && y < 520) { topShown = false; toTop.classList.remove('is-on'); }
+    }
   }
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
@@ -62,20 +78,46 @@
     const links = $('#navLinks');
     if (!burger || !links) return;
 
-    const close = () => {
-      links.classList.remove('is-open');
-      burger.classList.remove('is-open');
-      burger.setAttribute('aria-expanded', 'false');
+    let savedScroll = 0;
+
+    // Freeze the page behind the drawer. Pinning body with a negative offset
+    // (rather than overflow:hidden alone) is what actually holds the position
+    // on iOS, which otherwise keeps scrolling underneath the open menu.
+    const lock = () => {
+      savedScroll = window.scrollY;
+      document.body.style.top = -savedScroll + 'px';
+      document.body.classList.add('nav-open');
     };
 
-    burger.addEventListener('click', () => {
-      const open = links.classList.toggle('is-open');
+    const unlock = () => {
+      if (!document.body.classList.contains('nav-open')) return;
+      document.body.classList.remove('nav-open');
+      document.body.style.top = '';
+      window.scrollTo(0, savedScroll);
+    };
+
+    const setOpen = (open) => {
+      links.classList.toggle('is-open', open);
       burger.classList.toggle('is-open', open);
       burger.setAttribute('aria-expanded', String(open));
-    });
+      if (open) lock(); else unlock();
+    };
+
+    const close = () => setOpen(false);
+
+    burger.addEventListener('click', () => setOpen(!links.classList.contains('is-open')));
 
     $$('a', links).forEach((a) => a.addEventListener('click', close));
     document.addEventListener('keydown', (e) => e.key === 'Escape' && close());
+
+    // Rotating to landscape or crossing back to the desktop nav must not
+    // leave a half-open drawer or a locked page behind.
+    let lastWidth = window.innerWidth;
+    window.addEventListener('resize', () => {
+      if (window.innerWidth === lastWidth) return; // ignore URL-bar height changes
+      lastWidth = window.innerWidth;
+      close();
+    });
   })();
 
   /* ─────────── Scroll-spy ─────────── */
@@ -340,8 +382,17 @@
       requestAnimationFrame(frame);
     }
 
-    window.addEventListener('resize', resize);
+    // Mobile browsers fire resize every time the URL bar slides in or out.
+    // Rebuilding the field on each one made the background visibly twitch, so
+    // only a real width change (or a settled height change) rebuilds it.
+    let lastW = 0, t;
+    window.addEventListener('resize', () => {
+      if (window.innerWidth === lastW) return;
+      clearTimeout(t);
+      t = setTimeout(() => { lastW = window.innerWidth; resize(); }, 150);
+    });
     resize();
+    lastW = window.innerWidth;
     frame();
   })();
 
