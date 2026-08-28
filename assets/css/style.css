@@ -696,6 +696,25 @@ button{ font:inherit; color:inherit; }
 .footer__tag{ margin:0; font-size:.9rem; color:var(--muted); letter-spacing:.03em; }
 .footer__copy{ margin:0; font-size:.86rem; color:var(--muted-2); }
 .heart{ color:var(--rose); display:inline-block; animation:beat 1.6s ease-in-out infinite; }
+
+/* Powered-by credit */
+.footer__powered{
+  margin:.55rem 0 0; font-size:.84rem; font-style:italic;
+  color:var(--muted-2); letter-spacing:.02em;
+}
+.margravon{
+  display:inline-block;            /* transform needs a block box */
+  font-style:italic; font-weight:500;
+  color:var(--muted);
+  cursor:pointer;
+  transition:color .3s var(--ease), transform .3s var(--ease), text-shadow .3s var(--ease);
+}
+.margravon:hover, .margravon:focus-visible{
+  color:#7fc4ff;
+  transform:scale(1.14);
+  text-shadow:0 0 10px rgba(96,175,255,.9), 0 0 24px rgba(56,140,255,.65), 0 0 44px rgba(56,140,255,.35);
+  outline:none;
+}
 @keyframes beat{ 0%,100%{ transform:scale(1) } 45%{ transform:scale(1.28) } }
 
 /* ═══════════ Back to top ═══════════ */
