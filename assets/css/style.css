@@ -716,7 +716,6 @@ button{ font:inherit; color:inherit; }
 .footer__brand img{ width:36px; height:36px; border-radius:50%; }
 .footer__tag{ margin:0; font-size:.9rem; color:rgba(203,213,225,.85); letter-spacing:.03em; }
 .footer__copy{ margin:0; font-size:.86rem; color:#94A3B8; }
-.heart{ color:var(--gold); display:inline-block; animation:beat 1.6s ease-in-out infinite; }
 
 /* Powered-by credit */
 .footer__powered{
@@ -736,7 +735,6 @@ button{ font:inherit; color:inherit; }
   text-shadow:0 0 10px rgba(96,175,255,.9), 0 0 24px rgba(56,140,255,.65), 0 0 44px rgba(56,140,255,.35);
   outline:none;
 }
-@keyframes beat{ 0%,100%{ transform:scale(1) } 45%{ transform:scale(1.28) } }
 
 /* ═══════════ Back to top ═══════════ */
 .to-top{
