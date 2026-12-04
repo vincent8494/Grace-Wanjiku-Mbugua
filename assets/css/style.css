@@ -264,8 +264,8 @@ button{ font:inherit; color:inherit; }
   transition:translate .7s var(--ease);
 }
 .btn--primary:hover::after{ translate:120% 0; }
-.btn--ghost{ border-color:var(--navy); color:var(--navy); background:transparent; }
-.btn--ghost:hover{ background:rgba(15,23,42,.05); border-color:var(--navy); }
+.btn--ghost{ border-color:var(--text); color:var(--text); background:transparent; }
+.btn--ghost:hover{ background:rgba(15,23,42,.05); border-color:var(--text); }
 .btn:hover{ transform:translateY(-3px); }
 .btn--full{ width:100%; }
 
@@ -471,7 +471,7 @@ button{ font:inherit; color:inherit; }
 .card__desc{ margin:0 0 1rem; font-size:1rem; color:var(--muted); }
 
 .card__more{
-  padding:.44rem 1.05rem; border-radius:99px; cursor:pointer; color:var(--navy); font-weight:600;
+  padding:.44rem 1.05rem; border-radius:99px; cursor:pointer; color:var(--text); font-weight:600;
   border:1px solid rgba(197,155,39,.45); background:rgba(197,155,39,.12);
   font-size:.77rem; letter-spacing:.16em; text-transform:uppercase;
   transition:background .3s, box-shadow .3s;
@@ -660,7 +660,7 @@ button{ font:inherit; color:inherit; }
 .field{ position:relative; margin-bottom:1.15rem; }
 .field input, .field textarea{
   width:100%; padding:1.35rem 1rem .6rem; border-radius:var(--r-sm);
-  border:1px solid var(--line); background:#FFFFFF;
+  border:1px solid var(--line); background:var(--surface);
   color:var(--text); font:inherit; font-size:.95rem; resize:vertical;
   transition:border-color .3s, box-shadow .3s, background .3s;
 }
@@ -671,7 +671,7 @@ button{ font:inherit; color:inherit; }
 .field input:focus, .field textarea:focus{
   outline:none; border-color:rgba(197,155,39,.65);
   box-shadow:0 0 0 4px rgba(197,155,39,.14);
-  background:#FFFFFF;
+  background:var(--surface);
 }
 .field input:focus + label, .field input:not(:placeholder-shown) + label,
 .field textarea:focus + label, .field textarea:not(:placeholder-shown) + label{
@@ -860,6 +860,60 @@ body.nav-open{ position:fixed; left:0; right:0; width:100%; overflow:hidden; }
   .btn{ padding-block:.95rem; }
   .card__more{ padding:.6rem 1.15rem; }
   .contact__list a{ display:inline-block; padding-block:.15rem; }
+}
+
+/* ═══════════ Dark mode — follows the visitor's system setting ═══════════
+   Same Classic Authority palette, inverted: deep-navy ground, off-white ink,
+   muted gold accent. Most colour flows through the variables below; the few
+   rules that hard-code a light surface are re-stated underneath. */
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:            #0B1120;
+    --bg-2:          #0F1A30;
+    --surface:       #172338;
+    --surface-2:     #1E293B;
+    --line:          rgba(255,255,255,.12);
+    --line-soft:     rgba(255,255,255,.07);
+    --text:          #F1F5F9;
+    --muted:         #C4CEDC;
+    --muted-2:       #93A0B4;
+    --gold-ink:      #D9BE63;   /* lighter gold stays legible on dark */
+    --grad-card:     linear-gradient(160deg, #18233A 0%, #0F1A2E 100%);
+    --grad-soft:     linear-gradient(135deg, rgba(197,155,39,.20), rgba(255,255,255,.04));
+    --shadow:        0 24px 50px -24px rgba(0,0,0,.75);
+    --glow-rose:     0 12px 34px -14px rgba(197,155,39,.5);
+  }
+  body::before{
+    background:
+      radial-gradient(900px 620px at 78% -6%,  rgba(197,155,39,.12),  transparent 62%),
+      radial-gradient(760px 560px at 6% 22%,   rgba(120,160,230,.06), transparent 60%),
+      radial-gradient(900px 700px at 52% 108%, rgba(197,155,39,.08),  transparent 62%),
+      linear-gradient(180deg, var(--bg) 0%, var(--bg-2) 45%, var(--bg) 100%);
+  }
+  ::selection{ background:rgba(197,155,39,.30); color:#F8FAFC; }
+  ::-webkit-scrollbar-track{ background:#0B1120; }
+  ::-webkit-scrollbar-thumb{ background:linear-gradient(#334155,var(--gold)); border-color:#0B1120; }
+  .preloader{ background:radial-gradient(60% 60% at 50% 45%, #111C31, #0B1120 78%); }
+  .preloader__bar{ background:rgba(255,255,255,.14); }
+  .nav.is-stuck{ background:rgba(11,17,32,.82); box-shadow:0 10px 36px -24px rgba(0,0,0,.85); }
+  .nav__burger{ background:rgba(255,255,255,.06); }
+  .btn--ghost:hover{ background:rgba(255,255,255,.08); }
+  /* a soft luminous backdrop + thin rim keep the portrait from melting into
+     the dark ground (her hair and dark top otherwise vanish) */
+  .orb{ background:radial-gradient(circle at 50% 42%, rgba(226,232,240,.20), rgba(197,155,39,.16) 46%, transparent 72%); }
+  .hero__photo{ filter:drop-shadow(0 0 1px rgba(248,250,252,.55)) drop-shadow(0 18px 30px rgba(0,0,0,.5)); }
+  .chip{ background:rgba(255,255,255,.05); }
+  .comp__bar{ background:rgba(255,255,255,.12); }
+  .pill{ border-color:rgba(255,255,255,.20); }
+  .pill:hover{ background:rgba(197,155,39,.16); }
+  .form-note.is-ok{ color:#4ade80; }
+  .form-note.is-bad{ color:#fca5a5; }
+  /* lift the navy card icons off the darker card surface */
+  .card__icon--a{ background:linear-gradient(150deg,#243352,#475569); }
+  .card__icon--c{ background:linear-gradient(150deg,#334155,#243352); }
+}
+@media (prefers-color-scheme: dark) and (max-width:980px){
+  .nav__links{ background:rgba(11,17,32,.97); }
 }
 
 /* ═══════════ Reduced motion ═══════════ */
