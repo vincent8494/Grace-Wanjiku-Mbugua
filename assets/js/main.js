@@ -210,7 +210,8 @@
     // Each entry follows "I'm a ", so every one has to read as a singular
     // noun phrase — "I'm a Banking Operations Support." does not.
     const words = [
-      'Finance Graduate.',
+      'Finance Assistant.',
+      'Focus System Trainer.',
       'Financial Analyst.',
       'Banking Operations Assistant.',
       'Detail-Oriented Team Player.',

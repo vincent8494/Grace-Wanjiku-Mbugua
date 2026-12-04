@@ -464,6 +464,7 @@ button{ font:inherit; color:inherit; }
 .card__icon--b{ background:linear-gradient(150deg,#f472b6,#f0a5c8); }
 .card__icon--c{ background:linear-gradient(150deg,#8b5cf6,#c084fc); }
 .card__icon--d{ background:linear-gradient(150deg,#e14fa8,#f4cba4); }
+.card__icon--e{ background:linear-gradient(150deg,#7c3aed,#e14fa8); }
 
 .card__body h3{ margin:0; font-size:1.3rem; font-weight:600; letter-spacing:-.01em; }
 .card__org{ margin:.15rem 0 .7rem; font-size:.94rem; color:var(--rose); letter-spacing:.05em; text-transform:uppercase; }
