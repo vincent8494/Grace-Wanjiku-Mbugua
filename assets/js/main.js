@@ -341,7 +341,7 @@
     if (!canvas || reduced) return;
 
     const ctx = canvas.getContext('2d');
-    const colors = ['rgba(244,114,182,', 'rgba(192,132,252,', 'rgba(255,214,236,'];
+    const colors = ['rgba(197,155,39,', 'rgba(167,127,28,', 'rgba(100,116,139,'];
     let w, h, items = [];
 
     function resize() {
