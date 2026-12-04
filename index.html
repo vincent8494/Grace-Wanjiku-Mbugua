@@ -11,8 +11,7 @@
 <meta name="description" content="Portfolio of Grace Wanjiku Mbugua, a Bachelor of Commerce in Finance graduate specialising in financial analysis, accounting support, banking operations and customer service. Based in Nairobi, Kenya." />
 <meta name="author" content="Grace Wanjiku Mbugua" />
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
-<meta name="theme-color" content="#F8FAFC" media="(prefers-color-scheme: light)" />
-<meta name="theme-color" content="#0B1120" media="(prefers-color-scheme: dark)" />
+<meta name="theme-color" content="#F8FAFC" />
 <link rel="canonical" href="https://grace-wanjiku-mbugua.vercel.app/" />
 
 <meta property="og:type" content="profile" />
@@ -49,7 +48,20 @@
 <link rel="preload" as="image" href="assets/grace.png" fetchpriority="high" />
 
 <link rel="stylesheet" href="assets/css/style.css" />
-<script>document.documentElement.classList.add('js');</script>
+<script>
+/* Resolve the theme before first paint: saved choice, else system setting. */
+(function () {
+  var d = document.documentElement, t = null;
+  d.classList.add('js');
+  try { t = localStorage.getItem('theme'); } catch (e) {}
+  if (t !== 'light' && t !== 'dark') {
+    t = (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+  }
+  d.setAttribute('data-theme', t);
+  var m = document.querySelector('meta[name="theme-color"]');
+  if (m) m.setAttribute('content', t === 'dark' ? '#0B1120' : '#F8FAFC');
+})();
+</script>
 
 <script type="application/ld+json">
 {
@@ -170,9 +182,16 @@
     <a href="assets/docs/Grace-Mbugua-CV.pdf" class="nav__cv" download>Download CV</a>
   </nav>
 
-  <button class="nav__burger" id="navBurger" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks">
-    <span></span><span></span><span></span>
-  </button>
+  <div class="nav__actions">
+    <button class="nav__theme" id="themeToggle" type="button" aria-label="Switch to dark mode" title="Toggle dark / light mode">
+      <svg class="ico-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg>
+      <svg class="ico-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.1"/><path d="M12 2v2.4M12 19.6V22M4.2 4.2l1.7 1.7M18.1 18.1l1.7 1.7M2 12h2.4M19.6 12H22M4.2 19.8l1.7-1.7M18.1 5.9l1.7-1.7"/></svg>
+    </button>
+
+    <button class="nav__burger" id="navBurger" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
 </header>
 
 <main>

@@ -493,6 +493,44 @@
     );
   })();
 
+  /* ─────────── Theme toggle (light / dark) ─────────── */
+  (function theme() {
+    const root = document.documentElement;
+    const btn = $('#themeToggle');
+    const meta = $('meta[name="theme-color"]');
+    const COLORS = { light: '#F8FAFC', dark: '#0B1120' };
+
+    const current = () => (root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light');
+
+    const apply = (t) => {
+      root.setAttribute('data-theme', t);
+      if (meta) meta.setAttribute('content', COLORS[t]);
+      if (btn) btn.setAttribute('aria-label', 'Switch to ' + (t === 'dark' ? 'light' : 'dark') + ' mode');
+    };
+
+    // Sync button label with whatever the head script resolved.
+    apply(current());
+
+    if (btn) {
+      btn.addEventListener('click', () => {
+        const next = current() === 'dark' ? 'light' : 'dark';
+        try { localStorage.setItem('theme', next); } catch (e) {}
+        apply(next);
+      });
+    }
+
+    // Follow the system setting live, unless the visitor has chosen explicitly.
+    const mq = window.matchMedia && matchMedia('(prefers-color-scheme: dark)');
+    if (mq && mq.addEventListener) {
+      mq.addEventListener('change', (e) => {
+        let saved = null;
+        try { saved = localStorage.getItem('theme'); } catch (_) {}
+        if (saved === 'light' || saved === 'dark') return;
+        apply(e.matches ? 'dark' : 'light');
+      });
+    }
+  })();
+
   /* ─────────── Footer year ─────────── */
   const year = $('#year');
   if (year) year.textContent = new Date().getFullYear();
