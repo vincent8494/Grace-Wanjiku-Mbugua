@@ -93,7 +93,6 @@ body::before{
 }
 /* Starfield suits a dark ground; on the off-white theme it is disabled. */
 body::after{ content:none; }
-@keyframes twinkle{ from{opacity:.28} to{opacity:.62} }
 
 /* height:auto is required alongside the width/height attributes on <img>.
    Those attributes are presentational hints, so without it the hint sets a
@@ -148,29 +147,15 @@ button{ font:inherit; color:inherit; }
 .preloader__bar span{ display:block; height:100%; width:0; background:var(--grad-hot); transition:width .3s linear; }
 
 /* ═══════════ Ambient ═══════════ */
-.cursor-glow{
-  position:fixed; top:0; left:0; z-index:0; pointer-events:none;
-  width:520px; height:520px; margin:-260px 0 0 -260px; border-radius:50%;
-  background:radial-gradient(circle, rgba(197,155,39,.12), rgba(15,23,42,.05) 42%, transparent 68%);
-  opacity:0; transition:opacity .5s ease;
-  will-change:transform;
-}
-.cursor-glow.is-on{ opacity:1; }
 
 .aurora{ position:fixed; inset:0; z-index:-1; pointer-events:none; overflow:hidden; }
 .aurora__blob{
   position:absolute; border-radius:50%; filter:blur(100px); opacity:.10;
 }
-.aurora__blob--1{ width:520px; height:520px; top:-8%; right:-6%;  background:var(--gold);   animation:drift 22s ease-in-out infinite; }
-.aurora__blob--2{ width:460px; height:460px; top:38%; left:-10%;  background:var(--navy-2);  animation:drift 27s ease-in-out infinite reverse; }
-.aurora__blob--3{ width:560px; height:560px; bottom:-12%; left:38%; background:var(--slate);  animation:drift 32s ease-in-out infinite; }
-@keyframes drift{
-  0%,100%{ transform:translate3d(0,0,0) scale(1); }
-  33%    { transform:translate3d(50px,-40px,0) scale(1.12); }
-  66%    { transform:translate3d(-40px,45px,0) scale(.92); }
-}
+.aurora__blob--1{ width:520px; height:520px; top:-8%; right:-6%;  background:var(--gold); }
+.aurora__blob--2{ width:460px; height:460px; top:38%; left:-10%;  background:var(--navy-2); }
+.aurora__blob--3{ width:560px; height:560px; bottom:-12%; left:38%; background:var(--slate); }
 
-.petals{ position:fixed; inset:0; z-index:-1; pointer-events:none; }
 
 .scroll-progress{ position:fixed; top:0; left:0; right:0; height:3px; z-index:900; background:transparent; }
 .scroll-progress span{ display:block; height:100%; width:0; background:var(--grad-hot); box-shadow:0 0 14px rgba(197,155,39,.65); }
@@ -290,11 +275,9 @@ button{ font:inherit; color:inherit; }
 /* ═══════════ Reveal ═══════════
    The hidden state is scoped to `.js` so that if scripting fails or is
    turned off the whole page still renders as plain, readable content. */
-.reveal{ transition:opacity .85s var(--ease), transform .85s var(--ease); will-change:opacity,transform; }
+.reveal{ transition:opacity .6s var(--ease), transform .6s var(--ease); }
 .js .reveal{ opacity:0; }
-.js .reveal[data-reveal="up"]   { transform:translateY(38px); }
-.js .reveal[data-reveal="left"] { transform:translateX(-46px); }
-.js .reveal[data-reveal="right"]{ transform:translateX(46px); }
+.js .reveal[data-reveal]{ transform:translateY(14px); }
 .js .reveal.is-in{ opacity:1; transform:none; }
 
 /* ═══════════ Hero ═══════════ */
@@ -308,13 +291,11 @@ button{ font:inherit; color:inherit; }
 .orb{
   position:absolute; width:min(94%, 380px); aspect-ratio:1; border-radius:50%;
   background:radial-gradient(circle at 50% 45%, rgba(197,155,39,.30), rgba(15,23,42,.10) 45%, transparent 70%);
-  filter:blur(30px); animation:pulse 6s ease-in-out infinite;
+  filter:blur(30px);
 }
-@keyframes pulse{ 0%,100%{ transform:scale(1); opacity:.85 } 50%{ transform:scale(1.1); opacity:1 } }
 .orb-ring{
   position:absolute; width:min(90%,352px); aspect-ratio:1; border-radius:50%;
   border:1px dashed rgba(197,155,39,.5);
-  animation:spin 34s linear infinite;
 }
 .orb-ring::before,.orb-ring::after{
   content:''; position:absolute; width:9px; height:9px; border-radius:50%;
@@ -329,10 +310,6 @@ button{ font:inherit; color:inherit; }
   filter:drop-shadow(0 22px 34px rgba(15,23,42,.22));
   transition:transform .5s var(--ease);
 }
-.hero__sparkle{ position:absolute; color:var(--gold); font-size:1.3rem; text-shadow:0 0 12px rgba(197,155,39,.6); animation:float 5s ease-in-out infinite; }
-.hero__sparkle--a{ top:12%; right:12%; }
-.hero__sparkle--b{ bottom:18%; left:8%; animation-delay:1.6s; font-size:1rem; }
-@keyframes float{ 0%,100%{ transform:translateY(0); opacity:.55 } 50%{ transform:translateY(-14px); opacity:1 } }
 
 .hero__hello{ position:relative; display:flex; align-items:baseline; gap:.55rem; margin-bottom:1.1rem; }
 .scribble{ font-family:'Caveat',cursive; font-size:1.55rem; color:var(--muted); }
@@ -379,19 +356,10 @@ button{ font:inherit; color:inherit; }
 .hero__meta a:hover{ color:var(--gold-ink); }
 .ico{ width:17px; height:17px; flex:none; fill:none; stroke:var(--gold-ink); stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
 
-.hero__scroll{
-  position:absolute; left:50%; bottom:2rem; translate:-50% 0;
-  display:flex; flex-direction:column; align-items:center; gap:.5rem;
-  color:var(--muted-2); font-size:.72rem; letter-spacing:.3em; text-transform:uppercase;
-}
-.hero__mouse{ width:24px; height:38px; border:1.5px solid rgba(15,23,42,.35); border-radius:99px; display:grid; justify-items:center; padding-top:7px; }
-.hero__mouse i{ width:3px; height:7px; border-radius:2px; background:var(--gold); animation:wheel 1.8s ease-in-out infinite; }
-@keyframes wheel{ 0%{ transform:translateY(0); opacity:1 } 70%{ transform:translateY(12px); opacity:0 } 100%{ opacity:0 } }
-.hero__scroll:hover{ color:var(--gold-ink); }
 
 /* ═══════════ Sections ═══════════ */
-/* overflow-x:clip contains the sideways reveal transforms (translateX) — they
-   otherwise widen the document before the element animates in. `clip` is used
+/* overflow-x:clip keeps wide decorative pieces (the skills orbit rings) from
+   widening the page on small phones. `clip` is used
    rather than `hidden` because it leaves the vertical axis visible, so the
    sticky diploma card keeps working. */
 .section{ padding:clamp(3rem, 6vw, 5.25rem) 0; position:relative; overflow-x:clip; }
@@ -475,7 +443,7 @@ button{ font:inherit; color:inherit; }
   box-shadow:0 14px 30px -14px rgba(15,23,42,.55), inset 0 1px 0 rgba(255,255,255,.22);
   transition:transform .5s var(--ease);
 }
-.card:hover .card__icon{ transform:translateY(-4px) rotate(-7deg) scale(1.06); }
+.card:hover .card__icon{ transform:translateY(-2px); }
 .card__icon svg{ width:28px; height:28px; fill:none; stroke:#fff; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
 .card__icon--a{ background:linear-gradient(150deg,#0F172A,#334155); }
 .card__icon--b{ background:linear-gradient(150deg,#1E293B,#475569); }
@@ -527,7 +495,7 @@ button{ font:inherit; color:inherit; }
   transition:transform .4s var(--ease), border-color .4s, box-shadow .4s, background .4s;
 }
 .chip:hover{
-  transform:translateY(-5px) scale(1.04);
+  transform:translateY(-2px);
   border-color:rgba(197,155,39,.6);
   background:rgba(197,155,39,.14);
   box-shadow:var(--glow-rose);
@@ -536,42 +504,30 @@ button{ font:inherit; color:inherit; }
 .strands{
   display:block; width:min(100%,900px); height:150px; margin:.4rem auto -10px;
   fill:none; stroke:rgba(197,155,39,.5); stroke-width:1.2;
-  stroke-dasharray:5 9; animation:flow 24s linear infinite;
+  stroke-dasharray:5 9;
   filter:drop-shadow(0 0 5px rgba(197,155,39,.3));
 }
-@keyframes flow{ to{ stroke-dashoffset:-560; } }
 
 .planet{ position:relative; display:grid; place-items:center; height:300px; margin-top:-96px; }
 .planet__glow{
   position:absolute; width:340px; height:340px; border-radius:50%;
   background:radial-gradient(circle, rgba(197,155,39,.32), rgba(15,23,42,.10) 42%, transparent 68%);
-  filter:blur(34px); animation:pulse 5.5s ease-in-out infinite;
+  filter:blur(34px);
 }
 .planet__core{
   position:relative; width:118px; height:118px; border-radius:50%; padding:3px;
   background:var(--grad-hot);
   box-shadow:0 0 46px rgba(197,155,39,.6);
-  animation:float 6s ease-in-out infinite;
 }
 .planet__core img{ width:100%; height:100%; border-radius:50%; object-fit:cover; }
 
-/* Each ring needs its own keyframes: a shared `spin` would replace the
-   whole transform and flatten the rotateX tilt mid-animation. */
 .planet__orbit{
   position:absolute; border:1px solid rgba(15,23,42,.18); border-radius:50%;
   display:grid; place-items:center;
 }
-.planet__orbit--1{ width:250px; height:250px; transform:rotateX(70deg);            animation:orbit1 16s linear infinite; }
-.planet__orbit--2{ width:344px; height:344px; transform:rotateX(74deg) rotate(38deg);  animation:orbit2 24s linear infinite reverse; }
-.planet__orbit--3{ width:430px; height:430px; transform:rotateX(78deg) rotate(-32deg); animation:orbit3 34s linear infinite; }
-@keyframes orbit1{ from{ transform:rotateX(70deg) rotate(0deg) }   to{ transform:rotateX(70deg) rotate(360deg) } }
-@keyframes orbit2{ from{ transform:rotateX(74deg) rotate(38deg) }  to{ transform:rotateX(74deg) rotate(398deg) } }
-@keyframes orbit3{ from{ transform:rotateX(78deg) rotate(-32deg) } to{ transform:rotateX(78deg) rotate(328deg) } }
-.sat{
-  position:absolute; top:-11px; width:22px; height:22px; border-radius:50%;
-  display:grid; place-items:center; font-size:.7rem; color:var(--navy); font-weight:700;
-  background:var(--grad-hot); box-shadow:0 0 14px rgba(197,155,39,.8);
-}
+.planet__orbit--1{ width:250px; height:250px; transform:rotateX(70deg); }
+.planet__orbit--2{ width:344px; height:344px; transform:rotateX(74deg) rotate(38deg); }
+.planet__orbit--3{ width:430px; height:430px; transform:rotateX(78deg) rotate(-32deg); }
 
 /* Competency bars */
 /* min() keeps the track from demanding 320px inside a narrower container,
@@ -620,7 +576,6 @@ button{ font:inherit; color:inherit; }
   display:grid; place-items:center; font-weight:800; font-size:1.05rem; letter-spacing:.04em;
   background:var(--grad-hot); color:var(--navy);
   box-shadow:0 0 30px rgba(197,155,39,.6);
-  animation:float 6s ease-in-out infinite;
 }
 .diploma__year{ margin:0 0 .55rem; font-family:'Caveat',cursive; font-size:1.3rem; color:var(--gold); }
 .diploma__title{ margin:0 0 .75rem; font-size:1.6rem; font-weight:700; line-height:1.25; color:#F8FAFC; }
@@ -663,7 +618,7 @@ button{ font:inherit; color:inherit; }
   border:1px solid var(--line-soft); background:var(--grad-soft);
   transition:transform .4s var(--ease), box-shadow .4s;
 }
-.contact__list li:hover .contact__ico{ transform:translateY(-3px) rotate(-6deg); box-shadow:var(--glow-rose); }
+.contact__list li:hover .contact__ico{ box-shadow:var(--glow-rose); }
 .contact__ico svg{ width:19px; height:19px; fill:none; stroke:var(--gold-ink); stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
 .contact__list em{ display:block; font-style:normal; font-size:.72rem; letter-spacing:.18em; text-transform:uppercase; color:var(--muted-2); }
 .contact__list a{ font-size:1.03rem; }
@@ -832,10 +787,7 @@ body.nav-open{ position:fixed; left:0; right:0; width:100%; overflow:hidden; }
 }
 
 @media (max-width:860px){
-  .cursor-glow{ display:none; }
   .cards{ grid-template-columns:1fr; }
-  /* Would sit on top of the contact line once the hero stacks. */
-  .hero__scroll{ display:none; }
 }
 
 @media (max-width:640px){
@@ -875,11 +827,6 @@ body.nav-open{ position:fixed; left:0; right:0; width:100%; overflow:hidden; }
   .section{ padding:3.5rem 0; }
 }
 
-/* Short viewports (1366x768 laptops and similar): the hero fills the screen,
-   leaving the scroll cue sitting on top of the contact line. */
-@media (max-height:780px){
-  .hero__scroll{ display:none; }
-}
 
 /* Touch devices: hover glows never fire, and tap targets need real size. */
 @media (hover:none){
@@ -930,6 +877,7 @@ body.nav-open{ position:fixed; left:0; right:0; width:100%; overflow:hidden; }
 [data-theme="dark"] .btn--ghost:hover{ background:rgba(255,255,255,.08); }
 /* a soft luminous backdrop + thin rim keep the portrait from melting into
    the dark ground (her hair and dark top otherwise vanish) */
+[data-theme="dark"] .planet__orbit{ border-color:rgba(226,232,240,.16); }
 [data-theme="dark"] .orb{ background:radial-gradient(circle at 50% 42%, rgba(226,232,240,.20), rgba(197,155,39,.16) 46%, transparent 72%); }
 [data-theme="dark"] .hero__photo{ filter:drop-shadow(0 0 1px rgba(248,250,252,.55)) drop-shadow(0 18px 30px rgba(0,0,0,.5)); }
 [data-theme="dark"] .chip{ background:rgba(255,255,255,.05); }

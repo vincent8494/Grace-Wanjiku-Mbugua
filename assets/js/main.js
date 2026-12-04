@@ -155,7 +155,7 @@
       // Stagger siblings within the same group for a softer cascade.
       const group = el.parentElement ? Array.from(el.parentElement.children) : [el];
       const idx = Math.max(0, group.indexOf(el));
-      el.style.transitionDelay = Math.min(idx * 90, 540) + 'ms';
+      el.style.transitionDelay = Math.min(idx * 60, 240) + 'ms';
       el.classList.add('is-in');
     };
 
@@ -305,96 +305,6 @@
         card.style.setProperty('--my', ((e.clientY - r.top) / r.height) * 100 + '%');
       });
     });
-  })();
-
-  /* ─────────── Cursor glow + portrait parallax ─────────── */
-  (function pointerFX() {
-    const glow = $('#cursorGlow');
-    const photo = $('#heroPhoto');
-    if (reduced || window.matchMedia('(pointer: coarse)').matches) return;
-
-    let tx = 0, ty = 0, cx = 0, cy = 0, nx = 0, ny = 0;
-
-    window.addEventListener('pointermove', (e) => {
-      tx = e.clientX;
-      ty = e.clientY;
-      nx = (e.clientX / window.innerWidth - 0.5) * 2;
-      ny = (e.clientY / window.innerHeight - 0.5) * 2;
-      if (glow) glow.classList.add('is-on');
-    });
-
-    (function raf() {
-      cx += (tx - cx) * 0.12;
-      cy += (ty - cy) * 0.12;
-      if (glow) glow.style.transform = `translate3d(${cx}px, ${cy}px, 0)`;
-      if (photo) {
-        photo.style.transform =
-          `translate3d(${nx * 12}px, ${ny * 12}px, 0) rotate(${nx * 2}deg)`;
-      }
-      requestAnimationFrame(raf);
-    })();
-  })();
-
-  /* ─────────── Drifting petals ─────────── */
-  (function petals() {
-    const canvas = $('#petals');
-    if (!canvas || reduced) return;
-
-    const ctx = canvas.getContext('2d');
-    const colors = ['rgba(197,155,39,', 'rgba(167,127,28,', 'rgba(100,116,139,'];
-    let w, h, items = [];
-
-    function resize() {
-      w = canvas.width = window.innerWidth;
-      h = canvas.height = window.innerHeight;
-      const count = w < 700 ? 16 : 34;
-      items = Array.from({ length: count }, () => spawn(true));
-    }
-
-    function spawn(anywhere) {
-      return {
-        x: Math.random() * w,
-        y: anywhere ? Math.random() * h : -20,
-        r: 1.2 + Math.random() * 2.8,
-        vy: 0.18 + Math.random() * 0.55,
-        vx: -0.24 + Math.random() * 0.48,
-        a: 0.18 + Math.random() * 0.42,
-        c: colors[(Math.random() * colors.length) | 0],
-        phase: Math.random() * Math.PI * 2
-      };
-    }
-
-    function frame() {
-      ctx.clearRect(0, 0, w, h);
-      items.forEach((p, i) => {
-        p.y += p.vy;
-        p.phase += 0.012;
-        p.x += p.vx + Math.sin(p.phase) * 0.4;
-        if (p.y > h + 20 || p.x < -20 || p.x > w + 20) items[i] = spawn(false);
-
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fillStyle = p.c + p.a + ')';
-        ctx.shadowBlur = 10;
-        ctx.shadowColor = p.c + '0.6)';
-        ctx.fill();
-      });
-      ctx.shadowBlur = 0;
-      requestAnimationFrame(frame);
-    }
-
-    // Mobile browsers fire resize every time the URL bar slides in or out.
-    // Rebuilding the field on each one made the background visibly twitch, so
-    // only a real width change (or a settled height change) rebuilds it.
-    let lastW = 0, t;
-    window.addEventListener('resize', () => {
-      if (window.innerWidth === lastW) return;
-      clearTimeout(t);
-      t = setTimeout(() => { lastW = window.innerWidth; resize(); }, 150);
-    });
-    resize();
-    lastW = window.innerWidth;
-    frame();
   })();
 
   /* ─────────── Contact form → POSTs to /api/contact (Resend) ─────────── */
