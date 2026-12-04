@@ -21,6 +21,46 @@ const FROM = process.env.CONTACT_FROM || 'Portfolio <onboarding@resend.dev>';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+// Abuse guard: at most MAX_PER_WINDOW submissions per IP per window.
+// Serverless instances are short-lived and not shared, so this is a
+// best-effort cap on bursts from one address on a warm instance rather than a
+// global limit, but it stops a script hammering the form and burning the
+// Resend quota.
+const WINDOW_MS = 10 * 60 * 1000;
+const MAX_PER_WINDOW = 5;
+const hits = new Map();
+
+function clientIp(req) {
+  // Vercel overwrites x-forwarded-for with the real client address.
+  const fwd = req.headers['x-forwarded-for'];
+  if (typeof fwd === 'string' && fwd) return fwd.split(',')[0].trim();
+  return req.headers['x-real-ip'] || (req.socket && req.socket.remoteAddress) || 'unknown';
+}
+
+function rateLimited(ip) {
+  const now = Date.now();
+  const recent = (hits.get(ip) || []).filter(function (t) { return now - t < WINDOW_MS; });
+  recent.push(now);
+  hits.set(ip, recent);
+  if (hits.size > 5000) {
+    hits.forEach(function (times, key) {
+      if (!times.some(function (t) { return now - t < WINDOW_MS; })) hits.delete(key);
+    });
+  }
+  return recent.length > MAX_PER_WINDOW;
+}
+
+// Only accept posts made from this site's own pages. Browsers always send
+// Origin on a fetch POST, so another website cannot submit on a visitor's
+// behalf. Comparing against the request's own host keeps preview deployments
+// and any future custom domain working without a hard-coded list.
+function sameOrigin(req) {
+  const host = req.headers['x-forwarded-host'] || req.headers.host;
+  const source = req.headers.origin || req.headers.referer;
+  if (!host || !source) return false;
+  try { return new URL(source).host === host; } catch (e) { return false; }
+}
+
 function clean(value, max) {
   if (typeof value !== 'string') return '';
   // Strip control characters (CR/LF included) so they cannot be used to
@@ -38,6 +78,17 @@ module.exports = async function handler(req, res) {
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST');
     return res.status(405).json({ error: 'Method not allowed.' });
+  }
+
+  if (!sameOrigin(req)) {
+    return res.status(403).json({ error: 'Please use the contact form on the website.' });
+  }
+
+  if (rateLimited(clientIp(req))) {
+    res.setHeader('Retry-After', String(WINDOW_MS / 1000));
+    return res.status(429).json({
+      error: 'Too many messages in a short time. Please wait a few minutes, or email mbuguagrace433@gmail.com directly.'
+    });
   }
 
   const key = process.env.RESEND_API_KEY;

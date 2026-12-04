@@ -217,7 +217,7 @@ button{ font:inherit; color:inherit; }
 
 .nav__links{ display:flex; align-items:center; gap:.35rem; }
 .nav__links > a{
-  position:relative; padding:.5rem .95rem; border-radius:99px;
+  position:relative; padding:.5rem .95rem; border-radius:99px; white-space:nowrap;
   font-size:.96rem; font-weight:500; color:var(--muted);
   transition:color .3s ease, background .3s ease;
 }
@@ -251,15 +251,17 @@ button{ font:inherit; color:inherit; }
 .nav__burger.is-open span:nth-child(3){ transform:translateY(-7px) rotate(-45deg); }
 
 /* Right-side action group (theme toggle + mobile burger) */
-.nav__actions{ display:flex; align-items:center; gap:.5rem; flex:0 0 auto; }
+.nav__actions{ display:flex; align-items:center; gap:.4rem; flex:0 0 auto; }
+/* Deliberately small and borderless so it never competes with the CV button. */
 .nav__theme{
-  width:44px; height:44px; flex:none; cursor:pointer;
-  border:1px solid var(--line); border-radius:12px; background:rgba(15,23,42,.04);
-  color:var(--text); display:grid; place-items:center;
-  transition:background .3s, border-color .3s, transform .3s var(--ease);
+  width:32px; height:32px; flex:none; cursor:pointer; padding:0;
+  border:0; border-radius:50%; background:transparent;
+  color:var(--muted); display:grid; place-items:center;
+  transition:color .3s, background .3s;
 }
-.nav__theme:hover{ border-color:rgba(197,155,39,.55); transform:translateY(-2px); box-shadow:var(--glow-rose); }
-.nav__theme svg{ width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.nav__theme:hover{ color:var(--gold-ink); background:rgba(197,155,39,.14); }
+.nav__theme:focus-visible{ outline:2px solid var(--gold); outline-offset:2px; }
+.nav__theme svg{ width:17px; height:17px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
 /* Moon shows in light mode (click → dark); sun shows in dark mode (click → light) */
 .nav__theme .ico-sun{ display:none; }
 [data-theme="dark"] .nav__theme .ico-sun{ display:block; }
@@ -770,12 +772,21 @@ button{ font:inherit; color:inherit; }
   :root{ --gutter:2.2rem; }
 }
 
-/* Desktop nav is still inline here, and the full name now competes with six
-   links plus the CV button — tighten the link padding so nothing collides. */
-@media (min-width:981px) and (max-width:1150px){
+/* Desktop nav is still inline here, and the full name competes with six
+   links, the CV button and the theme toggle — tighten the link padding so
+   nothing collides or wraps. The fluid root size widens labels up to ~1320px,
+   so the range runs that far. */
+@media (min-width:981px) and (max-width:1320px){
   .nav{ padding-inline:1.4rem; gap:.8rem; }
+  .nav__links{ gap:.15rem; }
   .nav__links > a{ padding-inline:.6rem; font-size:.9rem; }
   .nav__cv{ margin-left:.3rem; padding-inline:.9rem !important; }
+}
+@media (min-width:981px) and (max-width:1080px){
+  .nav{ padding-inline:1rem; gap:.5rem; }
+  .nav__brand{ gap:.5rem; }
+  .nav__links > a{ padding-inline:.45rem; font-size:.86rem; }
+  .nav__cv{ padding-inline:.75rem !important; }
 }
 
 @media (max-width:1024px){
@@ -876,6 +887,7 @@ body.nav-open{ position:fixed; left:0; right:0; width:100%; overflow:hidden; }
   .btn{ padding-block:.95rem; }
   .card__more{ padding:.6rem 1.15rem; }
   .contact__list a{ display:inline-block; padding-block:.15rem; }
+  .nav__theme{ width:40px; height:40px; }
 }
 
 /* ═══════════ Dark theme ═══════════
@@ -914,8 +926,7 @@ body.nav-open{ position:fixed; left:0; right:0; width:100%; overflow:hidden; }
 [data-theme="dark"] .preloader{ background:radial-gradient(60% 60% at 50% 45%, #111C31, #0B1120 78%); }
 [data-theme="dark"] .preloader__bar{ background:rgba(255,255,255,.14); }
 [data-theme="dark"] .nav.is-stuck{ background:rgba(11,17,32,.82); box-shadow:0 10px 36px -24px rgba(0,0,0,.85); }
-[data-theme="dark"] .nav__burger,
-[data-theme="dark"] .nav__theme{ background:rgba(255,255,255,.06); }
+[data-theme="dark"] .nav__burger{ background:rgba(255,255,255,.06); }
 [data-theme="dark"] .btn--ghost:hover{ background:rgba(255,255,255,.08); }
 /* a soft luminous backdrop + thin rim keep the portrait from melting into
    the dark ground (her hair and dark top otherwise vanish) */

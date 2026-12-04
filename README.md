@@ -10,9 +10,12 @@ Plain static site — no build step, no dependencies. HTML, CSS and vanilla Java
 
 ```
 index.html
+vercel.json         — security headers (CSP, clickjacking, nosniff, …)
+api/contact.js      — contact form email function (see below)
 assets/
-  css/style.css     — design system, layout, responsive rules
-  js/main.js        — reveals, typewriter, counters, menu, form
+  css/style.css     — design system, light + dark themes, responsive rules
+  js/theme-init.js  — applies the saved / system theme before first paint
+  js/main.js        — reveals, typewriter, counters, menu, theme toggle, form
   grace.png         — portrait (background removed)
   logo.png          — circular mark, also the favicon source
   favicon.ico, favicon-16.png, favicon-32.png, apple-touch-icon.png
@@ -36,7 +39,11 @@ Import the repository in Vercel and deploy with:
 - **Build command:** *(leave empty)*
 - **Output directory:** `.` *(repository root)*
 
-Vercel serves `index.html` directly; no configuration file is required.
+Vercel serves `index.html` directly. `vercel.json` only adds security headers:
+a strict Content-Security-Policy (no inline script, fonts from Google only),
+`X-Frame-Options: DENY`, `nosniff`, a referrer policy and a permissions policy.
+If you add an inline `<script>` or load something from a new domain, update the
+policy there or the browser will block it.
 
 ## Contact form
 
@@ -61,8 +68,15 @@ Set these in **Vercel → Settings → Environment Variables**:
 Replies go straight to the sender: the function sets `reply_to` to whatever
 address the visitor typed.
 
-Spam handling is a hidden honeypot field plus server-side length and format
-limits. The route only accepts `POST`.
+Spam and abuse handling:
+
+- The route only accepts `POST`, and only from the site's own pages (the
+  `Origin` must match the host), so other websites cannot submit to it.
+- At most 5 submissions per IP per 10 minutes (best-effort, per warm instance);
+  further attempts get `429`.
+- A hidden honeypot field silently drops bots.
+- Fields are length-capped, control characters are stripped (no mail-header
+  injection) and everything is HTML-escaped in the email body.
 
 For local testing, `npm i -g vercel && vercel dev` runs the function with a
 `.env.local` file. A plain static server has no `/api` route, so the form will
@@ -71,6 +85,7 @@ report that it only sends on the live site.
 ## Notes
 
 - Fully responsive from 320px phones to ultrawide displays, with a fluid type scale.
+- Light and dark themes: follows the visitor's system setting by default; the
+  small sun/moon button in the nav overrides it and the choice is remembered.
 - Respects `prefers-reduced-motion`; all animation is disabled for visitors who ask for it.
-- Text contrast meets WCAG AAA against the dark background.
-- The contact form opens the visitor's own mail client via `mailto:` — there is no backend.
+- Body text contrast meets WCAG AA or better in both themes.
