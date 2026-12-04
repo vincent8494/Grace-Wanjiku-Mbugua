@@ -307,6 +307,54 @@
     });
   })();
 
+  /* ─────────── Experience swipe row: position dots (phones) ─────────── */
+  // On phones the cards become a horizontal, snap-scrolling row. The dots show
+  // which card is in view and jump to a card when tapped. CSS hides them
+  // wherever the cards are a grid, so nothing here needs to know the layout.
+  (function cardDots() {
+    const track = $('.cards');
+    const cards = track ? $$('.card', track) : [];
+    if (cards.length < 2) return;
+
+    const nav = document.createElement('div');
+    nav.className = 'cards__dots';
+    const dots = cards.map((card, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.setAttribute('aria-label', 'Show experience ' + (i + 1) + ' of ' + cards.length);
+      b.addEventListener('click', () => {
+        track.scrollTo({
+          left: card.offsetLeft - cards[0].offsetLeft,
+          behavior: reduced ? 'auto' : 'smooth'
+        });
+      });
+      nav.appendChild(b);
+      return b;
+    });
+    track.after(nav);
+
+    let pending = 0;
+    const sync = () => {
+      pending = 0;
+      const x = track.scrollLeft;
+      let current = 0, best = Infinity;
+      cards.forEach((card, i) => {
+        const d = Math.abs(card.offsetLeft - cards[0].offsetLeft - x);
+        if (d < best) { best = d; current = i; }
+      });
+      // The last card can never reach the start edge, so the end of the
+      // row counts as the last card.
+      const scrollable = track.scrollWidth > track.clientWidth + 4;
+      if (scrollable && x + track.clientWidth >= track.scrollWidth - 4) current = cards.length - 1;
+      dots.forEach((b, i) => b.setAttribute('aria-current', String(i === current)));
+    };
+    track.addEventListener('scroll', () => {
+      if (!pending) pending = requestAnimationFrame(sync);
+    }, { passive: true });
+    window.addEventListener('resize', sync);
+    sync();
+  })();
+
   /* ─────────── Contact form → POSTs to /api/contact (Resend) ─────────── */
   (function form() {
     const f = $('#contactForm');
