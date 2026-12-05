@@ -15,7 +15,7 @@ api/contact.js      — contact form email function (see below)
 assets/
   css/style.css     — design system, light + dark themes, responsive rules
   js/theme-init.js  — applies the saved / system theme before first paint
-  js/main.js        — reveals, typewriter, counters, scroll-spy, theme toggle, form
+  js/main.js        — reveals, typewriter, counters, menu, theme toggle, form
   grace.png         — portrait (background removed)
   logo.png          — circular mark, also the favicon source
   favicon.ico, favicon-16.png, favicon-32.png, apple-touch-icon.png
@@ -87,8 +87,8 @@ report that it only sends on the live site.
 - Fully responsive from 320px phones to ultrawide displays, with a fluid type scale.
 - Phones keep the desktop's side-by-side compositions (portrait beside the greeting,
   paired cards, diploma beside its timeline) rather than one long column. Below 981px
-  the header is two rows — name, CV and theme toggle, then the six links in a pill
-  rail — so there is no menu drawer and navigation works without JavaScript.
+  the links and the CV button sit behind a three-line menu button, which opens a
+  small dropdown panel under the header rather than a full-height drawer.
 - Light and dark themes: follows the visitor's system setting by default; the
   small sun/moon button in the nav overrides it and the choice is remembered.
 - Respects `prefers-reduced-motion`; all animation is disabled for visitors who ask for it.

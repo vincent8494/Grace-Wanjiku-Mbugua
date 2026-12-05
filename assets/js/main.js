@@ -72,34 +72,78 @@
     );
   }
 
+  /* ─────────── Mobile menu ─────────── */
+  // Below 981px the links live in a small panel under the header, opened by
+  // the three-line button. It is a dropdown, not a drawer: the page is never
+  // locked, and the panel simply closes when the visitor moves on.
+  (function menu() {
+    const burger = $('#navBurger');
+    const links = $('#navLinks');
+    if (!burger || !links) return;
+
+    const isOpen = () => links.classList.contains('is-open');
+    let openedAt = 0;
+
+    const setOpen = (open) => {
+      if (open === isOpen()) return;
+      links.classList.toggle('is-open', open);
+      burger.classList.toggle('is-open', open);
+      burger.setAttribute('aria-expanded', String(open));
+      burger.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+      if (open) openedAt = window.scrollY;
+    };
+    const close = () => setOpen(false);
+
+    burger.addEventListener('click', (e) => {
+      const open = !isOpen();
+      setOpen(open);
+      // Opened from the keyboard (a click with no pointer): step into the
+      // list, which sits before the button in the tab order.
+      if (open && e.detail === 0) {
+        const first = $('a', links);
+        if (first) first.focus();
+      }
+    });
+
+    $$('a', links).forEach((a) => a.addEventListener('click', close));
+
+    // Dismissal: a tap anywhere else, Escape, or scrolling the page away.
+    document.addEventListener('pointerdown', (e) => {
+      if (isOpen() && !links.contains(e.target) && !burger.contains(e.target)) close();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape' || !isOpen()) return;
+      const inside = links.contains(document.activeElement);
+      close();
+      if (inside) burger.focus();
+    });
+    window.addEventListener('scroll', () => {
+      if (isOpen() && Math.abs(window.scrollY - openedAt) > 40) close();
+    }, { passive: true });
+
+    // Rotating or crossing back to the desktop nav must not leave it open.
+    let lastWidth = window.innerWidth;
+    window.addEventListener('resize', () => {
+      if (window.innerWidth === lastWidth) return; // ignore URL-bar height changes
+      lastWidth = window.innerWidth;
+      close();
+    });
+  })();
+
   /* ─────────── Scroll-spy ─────────── */
   (function scrollSpy() {
     const sections = $$('main section[id]');
-    const rail = $('#navLinks');
     const links = $$('#navLinks a[href^="#"]');
     if (!sections.length || !links.length) return;
-
-    // On small screens the links sit in a rail that scrolls sideways when the
-    // labels cannot all fit; keep the current one in view. The rail is moved
-    // directly rather than with scrollIntoView, which can cut short a smooth
-    // page scroll that is still under way.
-    const keepInView = (a) => {
-      if (rail.scrollWidth <= rail.clientWidth) return;
-      const box = rail.getBoundingClientRect();
-      const r = a.getBoundingClientRect();
-      rail.scrollLeft += r.left - box.left - (box.width - r.width) / 2;
-    };
 
     const spy = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
           if (!entry.isIntersecting) return;
           const id = entry.target.id;
-          links.forEach((a) => {
-            const on = a.getAttribute('href') === '#' + id;
-            a.classList.toggle('is-active', on);
-            if (on) keepInView(a);
-          });
+          links.forEach((a) =>
+            a.classList.toggle('is-active', a.getAttribute('href') === '#' + id)
+          );
         });
       },
       { rootMargin: '-45% 0px -50% 0px' }

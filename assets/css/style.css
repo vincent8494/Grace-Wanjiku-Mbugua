@@ -164,8 +164,9 @@ button{ font:inherit; color:inherit; }
 /* ═══════════ Navigation ═══════════ */
 .nav{
   position:fixed; top:0; left:0; right:0; z-index:800;
-  display:flex; align-items:center; justify-content:space-between; gap:.95rem;
-  padding:1.15rem clamp(1.3rem, 4vw, 3rem);
+  --nav-pad:clamp(1.3rem, 4vw, 3rem);   /* side inset; the phone menu panel lines up with it */
+  display:flex; align-items:center; justify-content:space-between; gap:1.5rem;
+  padding:1.15rem var(--nav-pad);
   transition:background .4s var(--ease), padding .4s var(--ease), box-shadow .4s var(--ease), border-color .4s;
   border-bottom:1px solid transparent;
 }
@@ -201,11 +202,7 @@ button{ font:inherit; color:inherit; }
 }
 .nav__brandtext em{ color:var(--gold-ink); font-style:normal; }
 
-/* The three groups are spaced individually rather than by one nav gap: the
-   links keep 1.5rem clear of the brand (the gap plus this margin), the CV
-   button follows the last link at the gap, and the theme toggle sits 1.5rem
-   beyond that. */
-.nav__links{ display:flex; align-items:center; gap:.35rem; margin-left:.55rem; }
+.nav__links{ display:flex; align-items:center; gap:.35rem; }
 .nav__links > a{
   position:relative; padding:.5rem .95rem; border-radius:99px; white-space:nowrap;
   font-size:.96rem; font-weight:500; color:var(--muted);
@@ -221,22 +218,30 @@ button{ font:inherit; color:inherit; }
 .nav__links > a.is-active::after{ width:38%; }
 .nav__links > a.is-active{ color:var(--text); }
 
-/* Right-side action group: CV button + theme toggle. The CV button lives
-   here, not among the links, so it stays on the top row beside the name when
-   the links drop to their own row on small screens. */
-.nav__actions{ display:flex; align-items:center; gap:1.5rem; flex:0 0 auto; }
 .nav__cv{
-  padding:.55rem 1.15rem; border-radius:99px; white-space:nowrap;
+  margin-left:.6rem; padding:.55rem 1.15rem !important;
   border:1px solid var(--line);
   background:var(--grad-soft);
-  font-size:.96rem; font-weight:500; color:var(--text);
+  color:var(--text) !important; font-weight:600;
 }
+.nav__cv::after{ display:none !important; }
 .nav__cv:hover{ box-shadow:var(--glow-rose); border-color:rgba(197,155,39,.5); }
-/* Download arrow: only shown where the label shortens to "CV". */
-.nav__cv-ico{
-  display:none; width:.95em; height:.95em; margin-right:.3em; vertical-align:-.1em;
-  fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round;
+
+/* Three-line menu button; only shown below 981px, where the links move into
+   a panel that it opens. */
+.nav__burger{
+  display:none; width:44px; height:44px; border:1px solid var(--line);
+  border-radius:12px; background:rgba(255,255,255,.7); cursor:pointer;
+  flex-direction:column; align-items:center; justify-content:center; gap:5px;
 }
+.nav__burger span{ width:19px; height:2px; border-radius:2px; background:var(--text); transition:.35s var(--ease); }
+.nav__burger.is-open span:nth-child(1){ transform:translateY(7px) rotate(45deg); }
+.nav__burger.is-open span:nth-child(2){ opacity:0; }
+.nav__burger.is-open span:nth-child(3){ transform:translateY(-7px) rotate(-45deg); }
+.nav__burger:focus-visible{ outline:2px solid var(--gold); outline-offset:2px; }
+
+/* Right-side action group (theme toggle + menu button) */
+.nav__actions{ display:flex; align-items:center; gap:.4rem; flex:0 0 auto; }
 /* Deliberately small and borderless so it never competes with the CV button. */
 .nav__theme{
   width:32px; height:32px; flex:none; cursor:pointer; padding:0;
@@ -745,19 +750,16 @@ button{ font:inherit; color:inherit; }
    nothing collides or wraps. The fluid root size widens labels up to ~1320px,
    so the range runs that far. */
 @media (min-width:981px) and (max-width:1320px){
-  .nav{ padding-inline:1.4rem; gap:.45rem; }
-  .nav__links{ gap:.15rem; margin-left:.35rem; }
+  .nav{ padding-inline:1.4rem; gap:.8rem; }
+  .nav__links{ gap:.15rem; }
   .nav__links > a{ padding-inline:.6rem; font-size:.9rem; }
-  .nav__cv{ padding-inline:.9rem; font-size:.9rem; }
-  .nav__actions{ gap:.8rem; }
+  .nav__cv{ margin-left:.3rem; padding-inline:.9rem !important; }
 }
 @media (min-width:981px) and (max-width:1080px){
-  .nav{ padding-inline:1rem; }
+  .nav{ padding-inline:1rem; gap:.5rem; }
   .nav__brand{ gap:.5rem; }
-  .nav__links{ margin-left:.05rem; }
   .nav__links > a{ padding-inline:.45rem; font-size:.86rem; }
-  .nav__cv{ padding-inline:.75rem; font-size:.86rem; }
-  .nav__actions{ gap:.5rem; }
+  .nav__cv{ padding-inline:.75rem !important; }
 }
 
 @media (max-width:1024px){
@@ -787,42 +789,43 @@ button{ font:inherit; color:inherit; }
 
 /* ═══════════ Compact header (below 981px) ═══════════
    The full name, six links, the CV button and the theme toggle do not fit on
-   one line below ~980px. Rather than hiding the links in a drawer, the header
-   becomes two short rows: brand and actions on top, and the same inline links
-   underneath in a pill-shaped rail. Nothing is tucked away, and it works
-   without JavaScript. If the labels ever cannot fit, the rail scrolls
-   sideways instead of wrapping. */
+   one line below ~980px, so the links and the CV button move into a panel
+   opened by the three-line menu button. The panel is a small card that drops
+   from the header — two columns of links, then the CV button — rather than a
+   full-height drawer: the page behind it stays in view and is never locked. */
 @media (max-width:980px){
-  :root{ --nav-h:6.75rem; }
-  .hero{ padding-top:calc(var(--nav-h) + 2.2rem); }
-
   /* Constant header height on small screens. Animating the padding made the
      bar grow and shrink as the mobile URL bar appeared and disappeared, which
      reads as the whole header jittering. Only the backdrop changes now. */
-  .nav{
-    display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center;
-    gap:.45rem 1rem; padding-block:.6rem;
-    transition:background .3s var(--ease), box-shadow .3s var(--ease), border-color .3s;
-  }
-  .nav.is-stuck{ padding-block:.6rem; }
-  .nav__brand{ grid-area:1 / 1; min-width:0; max-width:100%; }
-  /* Last resort below ~300px: shorten the name rather than let it run under
-     the buttons. */
-  .nav__brandtext{ min-width:0; overflow:hidden; text-overflow:ellipsis; }
-  .nav__actions{ grid-area:1 / 2; gap:.5rem; }
-  .nav__cv{ padding:.3rem 1rem; font-size:.88rem; }
+  .nav{ transition:background .3s var(--ease), box-shadow .3s var(--ease), border-color .3s; }
+  .nav.is-stuck{ padding-block:1.15rem; }
 
+  .nav__burger{ display:flex; }
   .nav__links{
-    grid-area:2 / 1 / 3 / -1; justify-self:center; max-width:100%;
-    margin:0; gap:.15rem; padding:.22rem;
-    border:1px solid var(--line-soft); border-radius:99px;
-    background:rgba(255,255,255,.62);
-    overflow-x:auto; overscroll-behavior-x:contain; scrollbar-width:none;
+    position:absolute; top:calc(100% + .5rem); right:var(--nav-pad);
+    width:min(22rem, 100% - 2 * var(--nav-pad));
+    display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:.25rem;
+    padding:.5rem;
+    /* never taller than the screen (landscape phones): scroll inside instead */
+    max-height:calc(100vh - var(--nav-h) - 1.5rem);
+    max-height:calc(100dvh - var(--nav-h) - 1.5rem);
+    overflow-y:auto; overscroll-behavior:contain;
+    border:1px solid var(--line); border-radius:var(--r-md);
+    background:#FBFCFD;          /* opaque: the page must not ghost through */
+    box-shadow:0 26px 50px -22px rgba(15,23,42,.5);
+    /* Closed: faded out and, once the fade ends, hidden — which also takes
+       the links out of the tab order. */
+    opacity:0; visibility:hidden; transform:translateY(-.5rem);
+    transition:opacity .25s var(--ease), transform .25s var(--ease), visibility 0s linear .25s;
   }
-  .nav__links::-webkit-scrollbar{ display:none; }
-  .nav__links > a{ flex:1 0 auto; padding:.22rem .95rem; font-size:.88rem; text-align:center; }
+  .nav__links.is-open{
+    opacity:1; visibility:visible; transform:none;
+    transition:opacity .25s var(--ease), transform .25s var(--ease), visibility 0s;
+  }
+  .nav__links > a{ padding:.7rem .9rem; font-size:1rem; border-radius:.75rem; }
   .nav__links > a::after{ display:none; }
-  .nav__links > a.is-active{ background:rgba(197,155,39,.18); color:var(--text); }
+  .nav__links > a.is-active{ background:rgba(197,155,39,.14); }
+  .nav__cv{ grid-column:1 / -1; margin:.25rem 0 0; text-align:center; }
 }
 
 /* ═══════════ Phones ═══════════
@@ -840,21 +843,21 @@ button{ font:inherit; color:inherit; }
 @media (max-width:640px){
   :root{
     --gutter:clamp(2rem, 9vw, 2.4rem);         /* 16–20px a side */
-    --nav-h:5.7rem;
+    --nav-h:4rem;
   }
 
-  /* Header: logo + name, CV and theme on top; the six links share the rail. */
-  .nav{ gap:.4rem .6rem; padding:.45rem calc(var(--gutter) / 2) .5rem; }
-  .nav.is-stuck{ padding-block:.45rem .5rem; }
-  .nav__brand{ gap:.55rem; }
+  /* Header: one slim row — logo, full name, theme toggle, menu button. The
+     menu panel spans the content width underneath it. */
+  .nav{ --nav-pad:calc(var(--gutter) / 2); gap:.6rem; padding-block:.75rem; }
+  .nav.is-stuck{ padding-block:.75rem; }
+  /* Last resort below ~300px: shorten the name rather than let it run under
+     the buttons. */
+  .nav__brand{ gap:.55rem; flex-shrink:1; min-width:0; }
+  .nav__brandtext{ min-width:0; overflow:hidden; text-overflow:ellipsis; }
   .nav__logo{ width:36px; height:36px; }
-  .nav__actions{ gap:.35rem; }
-  .nav__theme{ width:36px; height:36px; }
-  .nav__cv{ padding:.3rem .85rem; font-size:.8rem; }
-  .nav__links{ justify-self:stretch; gap:0; padding:.2rem; }
-  .nav__links > a{ padding:.24rem .2rem; font-size:clamp(.7rem, 3.25vw, .86rem); line-height:1.5; }
-  /* The rail is slim; this stretches each link's tap area to full height. */
-  .nav__links > a::before{ content:''; position:absolute; inset:-.5rem 0; }
+  .nav__actions{ gap:.25rem; }
+  .nav__burger{ width:40px; height:40px; }
+  .nav__links{ left:var(--nav-pad); width:auto; }
 
   /* Rhythm: tighter sections, same order of spacing as desktop. */
   .section{ padding:2.75rem 0; }
@@ -1006,22 +1009,14 @@ button{ font:inherit; color:inherit; }
   .to-top{ right:calc(var(--gutter) / 2); bottom:1rem; width:2.7rem; height:2.7rem; }
 }
 
-/* Narrow phones: the CV button drops to an arrow and "CV". */
-@media (max-width:480px){
-  .nav__cv{ padding-inline:.65rem .8rem; }
-  .nav__cv-word{ display:none; }
-  .nav__cv-ico{ display:inline-block; }
-}
-
 /* The smallest phones (320px): trim the header's chrome so the full name
-   still fits on one line beside the CV button, and relax the pairings that
+   still fits on one line beside the buttons, and relax the pairings that
    no longer have the width — each contact detail and each language badge
    takes its own line. */
 @media (max-width:350px){
+  .nav{ gap:.5rem; }
   .nav__brand{ gap:.4rem; }
-  .nav__logo{ width:30px; height:30px; }
-  .nav__cv{ padding-inline:.7rem; }
-  .nav__cv-ico{ display:none; }
+  .nav__logo{ width:32px; height:32px; }
   .hero__cta .btn{ padding-inline:.85rem; }
   .feature{ grid-template-columns:minmax(0,.72fr) minmax(0,1fr); gap:.7rem; }
   .diploma{ padding-inline:.5rem; }
@@ -1035,16 +1030,9 @@ button{ font:inherit; color:inherit; }
   .hero{ min-height:auto; padding:calc(var(--nav-h) + 1rem) 0 3.5rem; }
   .section{ padding:3.5rem 0; }
 }
-/* …and the two-row header is squeezed, since height is what is scarce. */
-@media (max-height:520px) and (orientation:landscape) and (max-width:980px){
-  :root{ --nav-h:5.2rem; }
+/* The phone hero starts with the portrait, whose ring needs more clearance. */
+@media (max-height:520px) and (orientation:landscape) and (max-width:640px){
   .hero{ padding-top:calc(var(--nav-h) + 1.9rem); }
-  .nav, .nav.is-stuck{ padding-block:.35rem; row-gap:.3rem; }
-  .nav__logo{ width:34px; height:34px; }
-  .nav__theme{ width:34px; height:34px; }
-  .nav__cv{ padding-block:.15rem; }
-  .nav__links{ padding:.15rem; }
-  .nav__links > a{ padding-block:.1rem; }
 }
 
 /* ═══════════ Dark theme ═══════════
@@ -1083,6 +1071,7 @@ button{ font:inherit; color:inherit; }
 [data-theme="dark"] .preloader{ background:radial-gradient(60% 60% at 50% 45%, #111C31, #0B1120 78%); }
 [data-theme="dark"] .preloader__bar{ background:rgba(255,255,255,.14); }
 [data-theme="dark"] .nav.is-stuck{ background:rgba(11,17,32,.82); box-shadow:0 10px 36px -24px rgba(0,0,0,.85); }
+[data-theme="dark"] .nav__burger{ background:rgba(255,255,255,.06); }
 [data-theme="dark"] .btn--ghost:hover{ background:rgba(255,255,255,.08); }
 /* a soft luminous backdrop + thin rim keep the portrait from melting into
    the dark ground (her hair and dark top otherwise vanish) */
@@ -1104,8 +1093,8 @@ button{ font:inherit; color:inherit; }
 [data-theme="dark"] .card__icon--c{ background:linear-gradient(150deg,#334155,#243352); }
 
 @media (max-width:980px){
-  [data-theme="dark"] .nav__links{ background:rgba(255,255,255,.05); }
-  [data-theme="dark"] .nav__links > a.is-active{ background:rgba(197,155,39,.24); }
+  [data-theme="dark"] .nav__links{ background:#111A2D; box-shadow:0 26px 50px -22px rgba(0,0,0,.85); }
+  [data-theme="dark"] .nav__links > a.is-active{ background:rgba(197,155,39,.2); }
 }
 
 /* No-JS fallback: honour the system setting until the head script sets
