@@ -72,68 +72,34 @@
     );
   }
 
-  /* ─────────── Mobile menu ─────────── */
-  (function menu() {
-    const burger = $('#navBurger');
-    const links = $('#navLinks');
-    if (!burger || !links) return;
-
-    let savedScroll = 0;
-
-    // Freeze the page behind the drawer. Pinning body with a negative offset
-    // (rather than overflow:hidden alone) is what actually holds the position
-    // on iOS, which otherwise keeps scrolling underneath the open menu.
-    const lock = () => {
-      savedScroll = window.scrollY;
-      document.body.style.top = -savedScroll + 'px';
-      document.body.classList.add('nav-open');
-    };
-
-    const unlock = () => {
-      if (!document.body.classList.contains('nav-open')) return;
-      document.body.classList.remove('nav-open');
-      document.body.style.top = '';
-      window.scrollTo(0, savedScroll);
-    };
-
-    const setOpen = (open) => {
-      links.classList.toggle('is-open', open);
-      burger.classList.toggle('is-open', open);
-      burger.setAttribute('aria-expanded', String(open));
-      if (open) lock(); else unlock();
-    };
-
-    const close = () => setOpen(false);
-
-    burger.addEventListener('click', () => setOpen(!links.classList.contains('is-open')));
-
-    $$('a', links).forEach((a) => a.addEventListener('click', close));
-    document.addEventListener('keydown', (e) => e.key === 'Escape' && close());
-
-    // Rotating to landscape or crossing back to the desktop nav must not
-    // leave a half-open drawer or a locked page behind.
-    let lastWidth = window.innerWidth;
-    window.addEventListener('resize', () => {
-      if (window.innerWidth === lastWidth) return; // ignore URL-bar height changes
-      lastWidth = window.innerWidth;
-      close();
-    });
-  })();
-
   /* ─────────── Scroll-spy ─────────── */
   (function scrollSpy() {
     const sections = $$('main section[id]');
+    const rail = $('#navLinks');
     const links = $$('#navLinks a[href^="#"]');
     if (!sections.length || !links.length) return;
+
+    // On small screens the links sit in a rail that scrolls sideways when the
+    // labels cannot all fit; keep the current one in view. The rail is moved
+    // directly rather than with scrollIntoView, which can cut short a smooth
+    // page scroll that is still under way.
+    const keepInView = (a) => {
+      if (rail.scrollWidth <= rail.clientWidth) return;
+      const box = rail.getBoundingClientRect();
+      const r = a.getBoundingClientRect();
+      rail.scrollLeft += r.left - box.left - (box.width - r.width) / 2;
+    };
 
     const spy = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
           if (!entry.isIntersecting) return;
           const id = entry.target.id;
-          links.forEach((a) =>
-            a.classList.toggle('is-active', a.getAttribute('href') === '#' + id)
-          );
+          links.forEach((a) => {
+            const on = a.getAttribute('href') === '#' + id;
+            a.classList.toggle('is-active', on);
+            if (on) keepInView(a);
+          });
         });
       },
       { rootMargin: '-45% 0px -50% 0px' }

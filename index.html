@@ -165,17 +165,15 @@
     <a href="#skills">Skills</a>
     <a href="#education">Education</a>
     <a href="#contact">Contact</a>
-    <a href="assets/docs/Grace-Mbugua-CV.pdf" class="nav__cv" download>Download CV</a>
   </nav>
 
   <div class="nav__actions">
+    <!-- Narrow phones show just an arrow and "CV"; aria-label keeps the full "Download CV". -->
+    <a href="assets/docs/Grace-Mbugua-CV.pdf" class="nav__cv" download aria-label="Download CV"><svg class="nav__cv-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg><span class="nav__cv-word">Download </span>CV</a>
+
     <button class="nav__theme" id="themeToggle" type="button" aria-label="Switch to dark mode" title="Toggle dark / light mode">
       <svg class="ico-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg>
       <svg class="ico-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.1"/><path d="M12 2v2.4M12 19.6V22M4.2 4.2l1.7 1.7M18.1 18.1l1.7 1.7M2 12h2.4M19.6 12H22M4.2 19.8l1.7-1.7M18.1 5.9l1.7-1.7"/></svg>
-    </button>
-
-    <button class="nav__burger" id="navBurger" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks">
-      <span></span><span></span><span></span>
     </button>
   </div>
 </header>
@@ -459,7 +457,7 @@
           <p class="diploma__year">2022 — 2026</p>
           <h3 class="diploma__title">Bachelor of Commerce<br /><span>in Finance</span></h3>
           <p class="diploma__school">Catholic University of Eastern Africa</p>
-          <p class="diploma__note">Graduated · 25 October 2026</p>
+          <p class="diploma__note">Graduated · <span>25 October 2026</span></p>
         </div>
       </div>
 

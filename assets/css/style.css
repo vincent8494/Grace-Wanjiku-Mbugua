@@ -51,6 +51,7 @@
 
   --wrap: 1160px;
   --gutter: 2.6rem;
+  --nav-h: 5.5rem;   /* height of the fixed header, for offsets that must clear it */
   --ease: cubic-bezier(.22,.86,.34,1);
 }
 
@@ -79,7 +80,7 @@ body{
 }
 
 /* Anchor targets must clear the fixed header. */
-section[id]{ scroll-margin-top:5.5rem; }
+section[id]{ scroll-margin-top:var(--nav-h); }
 
 /* Soft tint wash so the off-white page has depth without reading as flat. */
 body::before{
@@ -163,7 +164,7 @@ button{ font:inherit; color:inherit; }
 /* ═══════════ Navigation ═══════════ */
 .nav{
   position:fixed; top:0; left:0; right:0; z-index:800;
-  display:flex; align-items:center; justify-content:space-between; gap:1.5rem;
+  display:flex; align-items:center; justify-content:space-between; gap:.95rem;
   padding:1.15rem clamp(1.3rem, 4vw, 3rem);
   transition:background .4s var(--ease), padding .4s var(--ease), box-shadow .4s var(--ease), border-color .4s;
   border-bottom:1px solid transparent;
@@ -200,7 +201,11 @@ button{ font:inherit; color:inherit; }
 }
 .nav__brandtext em{ color:var(--gold-ink); font-style:normal; }
 
-.nav__links{ display:flex; align-items:center; gap:.35rem; }
+/* The three groups are spaced individually rather than by one nav gap: the
+   links keep 1.5rem clear of the brand (the gap plus this margin), the CV
+   button follows the last link at the gap, and the theme toggle sits 1.5rem
+   beyond that. */
+.nav__links{ display:flex; align-items:center; gap:.35rem; margin-left:.55rem; }
 .nav__links > a{
   position:relative; padding:.5rem .95rem; border-radius:99px; white-space:nowrap;
   font-size:.96rem; font-weight:500; color:var(--muted);
@@ -216,27 +221,22 @@ button{ font:inherit; color:inherit; }
 .nav__links > a.is-active::after{ width:38%; }
 .nav__links > a.is-active{ color:var(--text); }
 
+/* Right-side action group: CV button + theme toggle. The CV button lives
+   here, not among the links, so it stays on the top row beside the name when
+   the links drop to their own row on small screens. */
+.nav__actions{ display:flex; align-items:center; gap:1.5rem; flex:0 0 auto; }
 .nav__cv{
-  margin-left:.6rem; padding:.55rem 1.15rem !important;
+  padding:.55rem 1.15rem; border-radius:99px; white-space:nowrap;
   border:1px solid var(--line);
   background:var(--grad-soft);
-  color:var(--text) !important; font-weight:600;
+  font-size:.96rem; font-weight:500; color:var(--text);
 }
-.nav__cv::after{ display:none !important; }
 .nav__cv:hover{ box-shadow:var(--glow-rose); border-color:rgba(197,155,39,.5); }
-
-.nav__burger{
-  display:none; width:44px; height:44px; border:1px solid var(--line);
-  border-radius:12px; background:rgba(255,255,255,.7); cursor:pointer;
-  flex-direction:column; align-items:center; justify-content:center; gap:5px;
+/* Download arrow: only shown where the label shortens to "CV". */
+.nav__cv-ico{
+  display:none; width:.95em; height:.95em; margin-right:.3em; vertical-align:-.1em;
+  fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round;
 }
-.nav__burger span{ width:19px; height:2px; border-radius:2px; background:var(--text); transition:.35s var(--ease); }
-.nav__burger.is-open span:nth-child(1){ transform:translateY(7px) rotate(45deg); }
-.nav__burger.is-open span:nth-child(2){ opacity:0; }
-.nav__burger.is-open span:nth-child(3){ transform:translateY(-7px) rotate(-45deg); }
-
-/* Right-side action group (theme toggle + mobile burger) */
-.nav__actions{ display:flex; align-items:center; gap:.4rem; flex:0 0 auto; }
 /* Deliberately small and borderless so it never competes with the CV button. */
 .nav__theme{
   width:32px; height:32px; flex:none; cursor:pointer; padding:0;
@@ -745,16 +745,19 @@ button{ font:inherit; color:inherit; }
    nothing collides or wraps. The fluid root size widens labels up to ~1320px,
    so the range runs that far. */
 @media (min-width:981px) and (max-width:1320px){
-  .nav{ padding-inline:1.4rem; gap:.8rem; }
-  .nav__links{ gap:.15rem; }
+  .nav{ padding-inline:1.4rem; gap:.45rem; }
+  .nav__links{ gap:.15rem; margin-left:.35rem; }
   .nav__links > a{ padding-inline:.6rem; font-size:.9rem; }
-  .nav__cv{ margin-left:.3rem; padding-inline:.9rem !important; }
+  .nav__cv{ padding-inline:.9rem; font-size:.9rem; }
+  .nav__actions{ gap:.8rem; }
 }
 @media (min-width:981px) and (max-width:1080px){
-  .nav{ padding-inline:1rem; gap:.5rem; }
+  .nav{ padding-inline:1rem; }
   .nav__brand{ gap:.5rem; }
+  .nav__links{ margin-left:.05rem; }
   .nav__links > a{ padding-inline:.45rem; font-size:.86rem; }
-  .nav__cv{ padding-inline:.75rem !important; }
+  .nav__cv{ padding-inline:.75rem; font-size:.86rem; }
+  .nav__actions{ gap:.5rem; }
 }
 
 @media (max-width:1024px){
@@ -767,81 +770,138 @@ button{ font:inherit; color:inherit; }
   .planet__orbit--3{ width:340px; height:340px; }
 }
 
-/* Page is pinned while the drawer is open so it cannot scroll underneath. */
-body.nav-open{ position:fixed; left:0; right:0; width:100%; overflow:hidden; }
+/* Touch devices: hover glows never fire, and tap targets need real size.
+   This sits above the small-screen blocks so that they can size their own,
+   more compact controls. */
+@media (hover:none){
+  /* A tap leaves :hover stuck on, which would leave cards floating. */
+  .card:hover, .stat:hover, .chip:hover{ transform:none; }
+  .btn{ padding-block:.95rem; }
+  .card__more{ padding:.6rem 1.15rem; }
+  .contact__list a{ display:inline-block; padding-block:.15rem; }
+  .nav__theme{ width:40px; height:40px; }
+}
+@media (hover:none) and (min-width:981px){
+  .nav__links > a{ padding-block:.85rem; }
+}
 
-/* Drawer breakpoint is 980px, not 860px: the full name plus six links and the
-   CV button genuinely do not fit inline below ~980px, and the inline nav
-   overlapped the brand. Card/hero tweaks keep their own 860px breakpoint. */
+/* ═══════════ Compact header (below 981px) ═══════════
+   The full name, six links, the CV button and the theme toggle do not fit on
+   one line below ~980px. Rather than hiding the links in a drawer, the header
+   becomes two short rows: brand and actions on top, and the same inline links
+   underneath in a pill-shaped rail. Nothing is tucked away, and it works
+   without JavaScript. If the labels ever cannot fit, the rail scrolls
+   sideways instead of wrapping. */
 @media (max-width:980px){
+  :root{ --nav-h:6.75rem; }
+  .hero{ padding-top:calc(var(--nav-h) + 2.2rem); }
+
   /* Constant header height on small screens. Animating the padding made the
      bar grow and shrink as the mobile URL bar appeared and disappeared, which
-     reads as the whole menu jittering. Only the backdrop changes now. */
-  .nav{ transition:background .3s var(--ease), box-shadow .3s var(--ease), border-color .3s; }
-  .nav.is-stuck{ padding-block:1.15rem; }
-
-  .nav__burger{ display:flex; }
-  .nav__links{
-    position:fixed; inset:0 0 0 auto; width:min(78vw,320px);
-    flex-direction:column; align-items:stretch; justify-content:center; gap:.4rem;
-    padding:5rem 1.6rem 2rem;
-    background:rgba(248,250,252,.97);
-    backdrop-filter:blur(22px);
-    border-left:1px solid var(--line);
-    box-shadow:-20px 0 50px -30px rgba(15,23,42,.5);
-    transform:translateX(100%);
-    transition:transform .45s var(--ease);
+     reads as the whole header jittering. Only the backdrop changes now. */
+  .nav{
+    display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center;
+    gap:.45rem 1rem; padding-block:.6rem;
+    transition:background .3s var(--ease), box-shadow .3s var(--ease), border-color .3s;
   }
-  .nav__links.is-open{ transform:none; }
-  .nav__links > a{ padding:.9rem 1rem; font-size:1.05rem; border-radius:14px; }
+  .nav.is-stuck{ padding-block:.6rem; }
+  .nav__brand{ grid-area:1 / 1; min-width:0; max-width:100%; }
+  /* Last resort below ~300px: shorten the name rather than let it run under
+     the buttons. */
+  .nav__brandtext{ min-width:0; overflow:hidden; text-overflow:ellipsis; }
+  .nav__actions{ grid-area:1 / 2; gap:.5rem; }
+  .nav__cv{ padding:.3rem 1rem; font-size:.88rem; }
+
+  .nav__links{
+    grid-area:2 / 1 / 3 / -1; justify-self:center; max-width:100%;
+    margin:0; gap:.15rem; padding:.22rem;
+    border:1px solid var(--line-soft); border-radius:99px;
+    background:rgba(255,255,255,.62);
+    overflow-x:auto; overscroll-behavior-x:contain; scrollbar-width:none;
+  }
+  .nav__links::-webkit-scrollbar{ display:none; }
+  .nav__links > a{ flex:1 0 auto; padding:.22rem .95rem; font-size:.88rem; text-align:center; }
   .nav__links > a::after{ display:none; }
-  .nav__links > a.is-active{ background:rgba(197,155,39,.14); }
-  .nav__cv{ margin:.8rem 0 0; text-align:center; }
+  .nav__links > a.is-active{ background:rgba(197,155,39,.18); color:var(--text); }
 }
 
 /* ═══════════ Phones ═══════════
    The desktop reads as a set of side-by-side compositions: portrait beside
-   headline, buttons in a row, cards in pairs, competencies in columns. The
-   phone layout keeps those pairings at a smaller scale instead of letting
-   everything fall into one long column. Type steps down roughly in proportion
-   to the desktop, and the side gutter matches the nav's inset so the logo and
-   the content share one left edge. */
+   the greeting, buttons in a row, cards in pairs, competencies in columns, a
+   diploma beside its timeline. The phone layout keeps those pairings at a
+   smaller scale instead of letting everything fall into one long column.
+
+   Sizes are fluid rather than stepped. Display type is set in vw (clamped),
+   so a headline fills the same share of a 375px screen as of a 430px one and
+   breaks on the same words; text and controls stay in rem at roughly 0.9 of
+   their desktop size, which keeps the desktop's order of emphasis. The side
+   gutter scales the same way and the header uses the same inset, so the logo
+   and the content share one left edge. */
 @media (max-width:640px){
-  :root{ --gutter:2.5rem; }                    /* about 20px a side, as the nav */
+  :root{
+    --gutter:clamp(2rem, 9vw, 2.4rem);         /* 16–20px a side */
+    --nav-h:5.7rem;
+  }
+
+  /* Header: logo + name, CV and theme on top; the six links share the rail. */
+  .nav{ gap:.4rem .6rem; padding:.45rem calc(var(--gutter) / 2) .5rem; }
+  .nav.is-stuck{ padding-block:.45rem .5rem; }
+  .nav__brand{ gap:.55rem; }
+  .nav__logo{ width:36px; height:36px; }
+  .nav__actions{ gap:.35rem; }
+  .nav__theme{ width:36px; height:36px; }
+  .nav__cv{ padding:.3rem .85rem; font-size:.8rem; }
+  .nav__links{ justify-self:stretch; gap:0; padding:.2rem; }
+  .nav__links > a{ padding:.24rem .2rem; font-size:clamp(.7rem, 3.25vw, .86rem); line-height:1.5; }
+  /* The rail is slim; this stretches each link's tap area to full height. */
+  .nav__links > a::before{ content:''; position:absolute; inset:-.5rem 0; }
 
   /* Rhythm: tighter sections, same order of spacing as desktop. */
   .section{ padding:2.75rem 0; }
   .sec-head{ margin-bottom:1.5rem; }
-  .sec-eyebrow{ font-size:1.25rem; margin-bottom:.3rem; }
-  .sec-title{ font-size:1.9rem; }
-  .sub-title{ margin:2.1rem 0 1rem; font-size:1.2rem; }
+  .sec-eyebrow{ font-size:1.2rem; margin-bottom:.3rem; }
+  .sec-title{ font-size:clamp(1.7rem, 8.4vw, 2.4rem); }
+  .sub-title{ margin:2.1rem 0 1rem; font-size:1.3rem; }
+  .btn{ padding:.8rem clamp(.85rem, 5vw, 1.5rem); font-size:clamp(.82rem, 3.8vw, .9rem); white-space:nowrap; }
 
-  /* Hero: a smaller portrait so the headline lands in the first screen. */
-  .hero{ padding:5.6rem 0 2.5rem; }
-  .hero__grid{ gap:1.1rem; }
-  .hero__portrait{ width:min(64vw, 250px); margin-inline:auto; padding:.6rem; }
-  .hero__hello{ margin-bottom:.55rem; }
-  .scribble{ font-size:1.35rem; }
-  .hero__hellename{ font-size:1.45rem; }
-  .hero__eyebrow{ font-size:.92rem; }
-  .hero__title{ font-size:2.45rem; margin-bottom:.9rem; }
-  .hero__sub{ font-size:.98rem; margin-bottom:1.5rem; }
-  /* Both buttons on one row, as on desktop; they wrap only when they truly
-     cannot fit (the narrowest phones). */
-  .hero__cta{ gap:.6rem; margin-bottom:1.5rem; }
-  .hero__cta .btn{ flex:1 1 auto; padding-inline:1.1rem; font-size:.9rem; }
+  /* Hero: the desktop's two columns, kept. The portrait sits beside the
+     greeting (with the arrow pointing back at it) and the headline, buttons
+     and details run full width underneath, left-aligned as on desktop.
+     display:contents lifts the copy's children into the grid so the greeting
+     can take the cell next to the portrait. */
+  .hero{ padding:calc(var(--nav-h) + 1.9rem) 0 2.4rem; }
+  .hero__grid{ grid-template-columns:auto minmax(0,1fr); gap:0 1.1rem; text-align:left; }
+  .hero__copy{ display:contents; }
+  .hero__copy > *{ grid-column:1 / -1; }
+  /* The dashed ring is inset 5% from the portrait box; pulling the box left by
+     the same amount lines the ring up with the text edge below it. */
+  .hero__portrait{ --portrait:clamp(8rem, 44vw, 12rem); width:var(--portrait); padding:.5rem; margin:0 0 1rem calc(var(--portrait) * -.05); }
+  .hero__hello{
+    grid-column:2; grid-row:1; align-self:center;
+    flex-direction:column; align-items:flex-start; gap:0; margin:0 0 1rem;
+  }
+  .scribble{ font-size:clamp(1.2rem, 6.2vw, 1.7rem); line-height:1.15; }
+  .hero__hellename{ font-size:clamp(1.45rem, 7.6vw, 2.1rem); line-height:1.15; }
+  .hero__arrow{ display:block; left:-2.7rem; top:-.95rem; width:2.6rem; height:1.5rem; }
+  .hero__eyebrow{ font-size:.94rem; margin-bottom:.2rem; }
+  .hero__title{ font-size:clamp(2.2rem, 12vw, 3.4rem); margin-bottom:.85rem; }
+  /* em, not rem: the ring's breathing room has to shrink with the headline. */
+  .circled{ margin-left:.12em; padding:0 .17em; }
+  .hero__sub{ font-size:1rem; margin:0 0 1.4rem; }
+  /* Both buttons on one row at their natural width, as on desktop. */
+  .hero__cta{ justify-content:flex-start; gap:.6rem; margin-bottom:1.4rem; }
   /* Location and phone share a line; the long email address takes the next. */
-  .hero__meta{ gap:.3rem 1.25rem; font-size:.88rem; }
+  .hero__meta{ justify-content:flex-start; gap:.3rem 1.2rem; font-size:.87rem; }
   .hero__meta li:nth-child(2){ order:3; }
 
   /* About. Two lines are reserved for the rotating title: the titles
      alternate between one and two lines, and the paragraph below would
      otherwise jump each time. */
-  .typeline{ font-size:1.6rem; line-height:1.25; min-height:2.5em; margin-bottom:.6rem; }
+  .typeline{ font-size:clamp(1.3rem, 7vw, 2rem); line-height:1.25; min-height:2.5em; margin-bottom:.6rem; }
   .about__body{ font-size:.98rem; line-height:1.72; }
   .stats{ grid-template-columns:repeat(2, minmax(0,1fr)); margin-top:1.75rem; gap:.7rem; }
-  .stat{ padding:1.1rem .7rem 1rem; }
-  .stat__num{ font-size:2.15rem; }
+  .stat{ padding:1.05rem .7rem .95rem; }
+  .stat__num{ font-size:clamp(1.55rem, 7.6vw, 2.15rem); }
   .stat__label{ margin-top:.4rem; font-size:.8rem; line-height:1.35; }
 
   /* Experience: a swipeable row instead of five full-height cards. The row
@@ -856,113 +916,135 @@ body.nav-open{ position:fixed; left:0; right:0; width:100%; overflow:hidden; }
     scrollbar-width:none;
   }
   .cards::-webkit-scrollbar{ display:none; }
-  .card{ flex:0 0 min(84%, 330px); scroll-snap-align:start; gap:.8rem; padding:1.3rem 1.2rem 1.1rem; }
+  .card{ flex:0 0 min(84%, 20rem); scroll-snap-align:start; gap:.8rem; padding:1.3rem 1.2rem 1.1rem; }
   /* Off-screen cards in a horizontal row never cross the viewport, so the
      scroll reveal would leave them blank until swiped to. */
   .js .cards > .reveal{ opacity:1; transform:none; transition:transform .45s var(--ease), border-color .45s, box-shadow .45s; }
-  .card__icon{ width:50px; height:50px; border-radius:15px; }
-  .card__icon svg{ width:24px; height:24px; }
-  .card__body h3{ font-size:1.1rem; line-height:1.35; }
-  .card__org{ font-size:.78rem; margin-bottom:.55rem; }
+  .card__icon{ width:3rem; height:3rem; border-radius:.9rem; }
+  .card__icon svg{ width:1.45rem; height:1.45rem; }
+  .card__body h3{ font-size:1.12rem; line-height:1.35; }
+  .card__org{ font-size:.8rem; margin-bottom:.55rem; }
   .card__desc{ font-size:.92rem; line-height:1.65; margin-bottom:.85rem; }
+  .card__more{ padding:.58rem 1.05rem; font-size:.7rem; }
   .card__detail li{ font-size:.9rem; margin:.55rem 0; }
   .card__period{ font-size:.78rem; padding-top:.85rem; }
   .cards__dots{ display:flex; justify-content:center; margin-top:-.6rem; }
 
   /* Skills */
-  .skills__statement{ font-size:1.35rem; }
+  .skills__statement{ font-size:clamp(1.25rem, 6.2vw, 1.8rem); }
   .skills__sub{ font-size:.92rem; }
   .constellation{ margin:1.4rem 0 0; }
   .chips{ gap:.5rem; }
   .chip{ padding:.42rem .85rem; font-size:.8rem; }
-  .strands{ height:72px; margin:.3rem auto -6px; }
-  .planet{ height:170px; margin-top:-26px; }
-  .planet__glow{ width:220px; height:220px; }
-  .planet__core{ width:84px; height:84px; }
-  .planet__orbit--1{ width:170px; height:170px; }
-  .planet__orbit--2{ width:230px; height:230px; }
-  .planet__orbit--3{ width:280px; height:280px; }
+  .strands{ height:4.4rem; margin:.3rem auto -6px; }
+  /* The orbit is one fluid measure and every ring is a share of it, so the
+     whole figure scales with the screen and all three rings always fit. */
+  .planet{ --orbit:min(78vw, 19rem); height:calc(var(--orbit) * .6); margin-top:calc(var(--orbit) * -.09); }
+  .planet__glow{ width:calc(var(--orbit) * .78); height:calc(var(--orbit) * .78); }
+  .planet__core{ width:calc(var(--orbit) * .3); height:calc(var(--orbit) * .3); }
+  .planet__orbit--1{ width:calc(var(--orbit) * .6); height:calc(var(--orbit) * .6); }
+  .planet__orbit--2{ width:calc(var(--orbit) * .82); height:calc(var(--orbit) * .82); }
+  .planet__orbit--3{ width:var(--orbit); height:var(--orbit); }
   /* Competencies in two columns (three on desktop). Labels may run to two
      lines, so each item stacks from the bottom to keep the bars aligned. */
   .comps{ grid-template-columns:repeat(2, minmax(0,1fr)); gap:1rem .9rem; }
   .comp{ display:flex; flex-direction:column; justify-content:flex-end; }
   .comp span{ font-size:.8rem; line-height:1.35; margin-bottom:.45rem; }
   .comp__bar{ height:5px; }
-  .pill-row{ gap:.45rem; margin-top:1.4rem; }
-  .pill{ padding:.38rem .8rem; font-size:.78rem; }
+  /* Strengths in two columns as well. Left to wrap, each long label takes a
+     row of its own and the set reads as a seven-item list. */
+  .pill-row{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:.5rem; margin-top:1.4rem; }
+  .pill{ display:grid; place-items:center; padding:.5rem .8rem; border-radius:1.6rem; font-size:.78rem; line-height:1.35; text-align:center; }
+  .pill:last-child:nth-child(odd){ grid-column:1 / -1; }
 
-  /* Education */
-  .feature{ gap:1.75rem; }
-  .diploma{ padding:1.9rem 1.3rem 1.7rem; }
-  .diploma__seal{ width:68px; height:68px; font-size:.92rem; margin-bottom:1rem; }
-  .diploma__year{ font-size:1.15rem; margin-bottom:.35rem; }
-  .diploma__title{ font-size:1.3rem; margin-bottom:.6rem; }
-  .diploma__school{ font-size:.9rem; }
-  .diploma__note{ font-size:.7rem; }
-  .timeline{ padding-left:1.6rem; }
-  .timeline li{ padding-bottom:1.35rem; }
-  .timeline li::before{ left:-1.6rem; top:.45rem; }
-  .timeline h4{ font-size:1rem; line-height:1.4; }
-  .timeline__org{ font-size:.9rem; }
-  .timeline__when{ font-size:.76rem; }
-  /* The two languages sit side by side rather than as two full-width rows. */
-  .langs{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:.4rem 1rem; padding-top:1.3rem; }
-  .langs h4{ grid-column:1 / -1; margin-bottom:.2rem; font-size:1rem; }
-  .lang{ flex-direction:column; align-items:flex-start; gap:.4rem; padding:.2rem 0; font-size:.95rem; }
-  .lang i{ font-size:.68rem; }
+  /* Education: the diploma stays beside the timeline, and stays in view
+     while the timeline scrolls past, exactly as on desktop. */
+  .feature{ grid-template-columns:minmax(0,.8fr) minmax(0,1fr); gap:.9rem; }
+  .feature__visual{ position:sticky; top:calc(var(--nav-h) + .75rem); }
+  .diploma{ padding:1.3rem .75rem 1.2rem; border-radius:var(--r-md); }
+  .diploma__seal{ width:3.4rem; height:3.4rem; font-size:.78rem; margin-bottom:.75rem; }
+  .diploma__year{ font-size:1.08rem; margin-bottom:.25rem; }
+  .diploma__title{ font-size:clamp(.95rem, 4.6vw, 1.25rem); margin-bottom:.5rem; }
+  .diploma__school{ font-size:.78rem; line-height:1.45; margin-bottom:.5rem; }
+  .diploma__note{ font-size:.66rem; line-height:1.5; letter-spacing:.04em; }
+  .diploma__note span{ white-space:nowrap; }   /* break before the date, never inside it */
+  .timeline{ padding-left:1.35rem; }
+  .timeline::before{ left:4px; }
+  .timeline li{ padding-bottom:1.2rem; }
+  .timeline li::before{ left:-1.35rem; top:.42rem; width:9px; height:9px; box-shadow:0 0 0 3px rgba(197,155,39,.18); }
+  .timeline h4{ font-size:.95rem; line-height:1.35; }
+  .timeline__org{ font-size:.86rem; line-height:1.45; }
+  .timeline__when{ font-size:.74rem; line-height:1.45; }
+  .langs{ margin-top:.2rem; padding-top:1.1rem; }
+  .langs h4{ font-size:.95rem; margin-bottom:.5rem; }
+  .lang{ padding:.4rem 0; font-size:.9rem; }
+  .lang i{ font-size:.66rem; padding:.22rem .6rem; }
 
-  /* Contact */
+  /* Contact: the form needs the full width, so the columns stack — but the
+     details pair up (phone beside location) rather than listing one per row. */
   .contact__grid{ gap:1.75rem; }
   .contact__intro > p{ font-size:.98rem; margin-bottom:1.4rem; }
-  .contact__list{ gap:.75rem; }
-  .contact__list li{ gap:.85rem; }
-  .contact__ico{ width:40px; height:40px; border-radius:12px; }
-  .contact__ico svg{ width:18px; height:18px; }
-  .contact__list a{ font-size:.95rem; }
+  .contact__list{ grid-template-columns:repeat(2, minmax(0,1fr)); gap:.8rem .7rem; }
+  .contact__list li{ gap:.6rem; min-width:0; }
+  .contact__list li:first-child{ grid-column:1 / -1; }
+  .contact__ico{ width:2.35rem; height:2.35rem; border-radius:.7rem; }
+  .contact__ico svg{ width:1.05rem; height:1.05rem; }
+  .contact__list em{ font-size:.68rem; }
+  .contact__list a{ font-size:clamp(.8rem, 3.7vw, .95rem); white-space:nowrap; }
   .contact__linkedin{ margin-top:1.3rem; }
   .contact__form{ padding:1.35rem 1.1rem 1.2rem; }
   .field{ margin-bottom:.85rem; }
   /* 16px is the floor below which iOS zooms the page when a field is focused. */
   .field input, .field textarea{ font-size:16px; }
+  .form-note{ font-size:.86rem; }
 
   .footer{ padding:2.1rem 0 1.8rem; }
-  .to-top{ right:1rem; bottom:1rem; width:44px; height:44px; }
+  .footer__brand{ font-size:.95rem; }
+  .footer__tag{ font-size:.82rem; }
+  .footer__copy{ font-size:.8rem; }
+  .footer__powered{ font-size:.78rem; }
+  .to-top{ right:calc(var(--gutter) / 2); bottom:1rem; width:2.7rem; height:2.7rem; }
 }
 
-/* Small phones (iPhone SE, most Androids at 360px) */
-@media (max-width:400px){
-  :root{ --gutter:2rem; }                      /* about 16px a side, as the nav */
-  /* Buy the full name room: tighter chrome either side of it. */
-  .nav{ gap:.5rem; padding-inline:1rem; }
-  .nav__brand{ gap:.5rem; }
-  .nav__logo{ width:34px; height:34px; }
-  .nav__burger{ width:40px; height:40px; }
-  .hero__title{ font-size:clamp(2.05rem, 10vw, 2.4rem); }
-  .hero__cta .btn{ padding-inline:.9rem; font-size:.86rem; }
-  .sec-title{ font-size:clamp(1.65rem, 8vw, 1.85rem); }
-  .typeline{ font-size:1.45rem; }
-  .card{ flex-basis:86%; }
-  .planet__orbit--2{ width:210px; height:210px; }
-  .planet__orbit--3{ display:none; }
-  .diploma{ padding:1.8rem 1.1rem 1.6rem; }
+/* Narrow phones: the CV button drops to an arrow and "CV". */
+@media (max-width:480px){
+  .nav__cv{ padding-inline:.65rem .8rem; }
+  .nav__cv-word{ display:none; }
+  .nav__cv-ico{ display:inline-block; }
+}
+
+/* The smallest phones (320px): trim the header's chrome so the full name
+   still fits on one line beside the CV button, and relax the pairings that
+   no longer have the width — each contact detail and each language badge
+   takes its own line. */
+@media (max-width:350px){
+  .nav__brand{ gap:.4rem; }
+  .nav__logo{ width:30px; height:30px; }
+  .nav__cv{ padding-inline:.7rem; }
+  .nav__cv-ico{ display:none; }
+  .hero__cta .btn{ padding-inline:.85rem; }
+  .feature{ grid-template-columns:minmax(0,.72fr) minmax(0,1fr); gap:.7rem; }
+  .diploma{ padding-inline:.5rem; }
+  .diploma__note span{ white-space:normal; }
+  .lang{ flex-direction:column; align-items:flex-start; gap:.3rem; }
+  .contact__list{ grid-template-columns:1fr; }
 }
 
 /* Landscape phones: 100svh leaves no room for a full hero, so let it grow. */
 @media (max-height:520px) and (orientation:landscape){
-  .hero{ min-height:auto; padding:6.5rem 0 3.5rem; }
+  .hero{ min-height:auto; padding:calc(var(--nav-h) + 1rem) 0 3.5rem; }
   .section{ padding:3.5rem 0; }
 }
-
-
-/* Touch devices: hover glows never fire, and tap targets need real size. */
-@media (hover:none){
-  /* A tap leaves :hover stuck on, which would leave cards floating. */
-  .card:hover, .stat:hover, .chip:hover{ transform:none; }
-  .nav__links > a{ padding-block:.85rem; }
-  .btn{ padding-block:.95rem; }
-  .card__more{ padding:.6rem 1.15rem; }
-  .contact__list a{ display:inline-block; padding-block:.15rem; }
-  .nav__theme{ width:40px; height:40px; }
+/* …and the two-row header is squeezed, since height is what is scarce. */
+@media (max-height:520px) and (orientation:landscape) and (max-width:980px){
+  :root{ --nav-h:5.2rem; }
+  .hero{ padding-top:calc(var(--nav-h) + 1.9rem); }
+  .nav, .nav.is-stuck{ padding-block:.35rem; row-gap:.3rem; }
+  .nav__logo{ width:34px; height:34px; }
+  .nav__theme{ width:34px; height:34px; }
+  .nav__cv{ padding-block:.15rem; }
+  .nav__links{ padding:.15rem; }
+  .nav__links > a{ padding-block:.1rem; }
 }
 
 /* ═══════════ Dark theme ═══════════
@@ -1001,7 +1083,6 @@ body.nav-open{ position:fixed; left:0; right:0; width:100%; overflow:hidden; }
 [data-theme="dark"] .preloader{ background:radial-gradient(60% 60% at 50% 45%, #111C31, #0B1120 78%); }
 [data-theme="dark"] .preloader__bar{ background:rgba(255,255,255,.14); }
 [data-theme="dark"] .nav.is-stuck{ background:rgba(11,17,32,.82); box-shadow:0 10px 36px -24px rgba(0,0,0,.85); }
-[data-theme="dark"] .nav__burger{ background:rgba(255,255,255,.06); }
 [data-theme="dark"] .btn--ghost:hover{ background:rgba(255,255,255,.08); }
 /* a soft luminous backdrop + thin rim keep the portrait from melting into
    the dark ground (her hair and dark top otherwise vanish) */
@@ -1009,6 +1090,8 @@ body.nav-open{ position:fixed; left:0; right:0; width:100%; overflow:hidden; }
 [data-theme="dark"] .cards__dots button[aria-current="true"]::before{ background:var(--gold); }
 [data-theme="dark"] .planet__orbit{ border-color:rgba(226,232,240,.16); }
 [data-theme="dark"] .orb{ background:radial-gradient(circle at 50% 42%, rgba(226,232,240,.20), rgba(197,155,39,.16) 46%, transparent 72%); }
+/* the hand-drawn arrow is navy ink, which vanishes on the navy ground */
+[data-theme="dark"] .hero__arrow{ color:rgba(226,232,240,.5); }
 [data-theme="dark"] .hero__photo{ filter:drop-shadow(0 0 1px rgba(248,250,252,.55)) drop-shadow(0 18px 30px rgba(0,0,0,.5)); }
 [data-theme="dark"] .chip{ background:rgba(255,255,255,.05); }
 [data-theme="dark"] .comp__bar{ background:rgba(255,255,255,.12); }
@@ -1021,7 +1104,8 @@ body.nav-open{ position:fixed; left:0; right:0; width:100%; overflow:hidden; }
 [data-theme="dark"] .card__icon--c{ background:linear-gradient(150deg,#334155,#243352); }
 
 @media (max-width:980px){
-  [data-theme="dark"] .nav__links{ background:rgba(11,17,32,.97); }
+  [data-theme="dark"] .nav__links{ background:rgba(255,255,255,.05); }
+  [data-theme="dark"] .nav__links > a.is-active{ background:rgba(197,155,39,.24); }
 }
 
 /* No-JS fallback: honour the system setting until the head script sets
