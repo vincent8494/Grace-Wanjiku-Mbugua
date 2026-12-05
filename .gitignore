@@ -7,6 +7,7 @@
 # Working source files — inputs to the site, not part of the deploy
 *.fig
 2x2.jpg.jpeg
+DSC_*
 Grace Mbugua CV.pdf
 
 # Scratch / tooling

@@ -16,8 +16,8 @@ assets/
   css/style.css     — design system, light + dark themes, responsive rules
   js/theme-init.js  — applies the saved / system theme before first paint
   js/main.js        — reveals, typewriter, counters, menu, theme toggle, form
-  grace.png         — portrait (background removed)
-  logo.png          — circular mark, also the favicon source
+  grace.webp        — hero portrait (background removed)
+  logo.png          — circular mark with the same portrait, also the favicon source
   favicon.ico, favicon-16.png, favicon-32.png, apple-touch-icon.png
   docs/             — downloadable CV
 ```
